@@ -129,8 +129,9 @@ type Panel struct {
 	diskAt    time.Time // when it was measured
 	diskBusy  bool
 
-	renderQueued bool // a render is already queued (renderSoon)
-	resortQueued bool // a sort is already queued (resortSoon, v1.22)
+	renderQueued bool          // a render is already queued (renderSoon)
+	resortQueued bool          // a sort is already queued (resortSoon, v1.22)
+	content      *panelContent // the table's cells, built on demand (v1.24, vtable.go)
 
 	// Folder history (v1.23, history.go): locations visited, current position, and
 	// whether the move in progress comes from Alt+←/→.
@@ -187,7 +188,6 @@ func (v *panelView) Draw(screen tcell.Screen) {
 		v.p.width = w
 		v.p.render()
 	}
-	v.p.styleCursorIcon()
 	v.Table.Draw(screen)
 	drawScrollbar(screen, v.Table)
 	// Files of the folder and free space of the volume on the bottom border, right-aligned.
@@ -231,6 +231,8 @@ func newPanel(fm *FM, dir string) *Panel {
 	t.SetSelectionChangedFunc(func(row, col int) { fm.updateStatus() })
 	t.SetFocusFunc(func() { fm.setActive(p, false) })
 	p.table = &panelView{Table: t, p: p}
+	p.content = &panelContent{p: p}
+	t.SetContent(p.content) // cells built on demand, for the rows drawn (v1.24)
 	return p
 }
 
@@ -479,79 +481,22 @@ func entryCmp(a, b *entry, mode int, asc bool) int {
 	return strings.Compare(a.lower(), b.lower())
 }
 
-// styleCursorIcon gives the icon on the cursor row its colours. The table paints
-// the whole cursor row in one text colour, which suits the active panel (several
-// family colours are unreadable on its cyan cursor); in the inactive panel the
-// icon keeps its family colour on the dark cursor.
-func (p *Panel) styleCursorIcon() {
-	row, _ := p.table.GetSelection()
-	if row < 0 || row >= len(p.entries) || row >= p.table.GetRowCount() {
-		return
-	}
-	st := tcell.StyleDefault.Background(colCursorOffBg).Foreground(iconColor(&p.entries[row]))
-	if p.fm != nil && p.fm.active == p {
-		st = tcell.StyleDefault.Background(colCursorBg).Foreground(colCursorFg)
-	}
-	p.table.GetCell(row, colIcon).SetSelectedStyle(st)
-}
-
 func (p *Panel) render() {
 	p.tot.valid = false // something changed: totals are computed again once
 	t := p.table
 	row, _ := t.GetSelection()
 	rowOff, colOff := t.GetOffset()
-	t.Clear()
-	measureAll := p.measuresAll() // folders show their totals when sorted by size
-	nameW := 0                    // 0 = no limit (width not known yet)
+	// v1.24: no cell is built here. The content records the layout and forgets the
+	// cells built so far; tview asks for the cells of the rows it draws.
+	c := p.content
+	c.measureAll = p.measuresAll() // folders show their totals when sorted by size
+	c.nameW = 0                    // 0 = no limit (width not known yet)
 	if p.width > 0 {
-		nameW = max(6, p.width-leadW-sizeColW-dateColW-2)
+		c.nameW = max(6, p.width-leadW-sizeColW-dateColW-2)
 	}
-	basic := p.fm != nil && p.fm.basicIcons
-	now := time.Now()
-	for i := range p.entries {
-		e := &p.entries[i] // by pointer, not a copy of the entry per row (v1.23)
-		e.family()         // computed once per entry, then kept (v1.17)
-		color, attr := entryStyle(e, p.marked[e.name])
-		mark := " "
-		if p.marked[e.name] {
-			mark = "*"
-		}
-		name := e.name
-		if e.isLink {
-			name += " ~"
-		}
-		size := humanSize(e.size)
-		date := ""
-		switch {
-		case e.isUp:
-			size = "UP"
-		case e.isDrive:
-			size = e.drive.label()
-		case e.isShare:
-			size = "SHARE"
-		case e.isDir:
-			size = "<DIR>"
-			if p.marked[e.name] || measureAll { // recursive total, "…" while measuring
-				size = "…"
-				if ds, ok := p.sizes[p.fullPath(e.name)]; ok && ds.done {
-					size = humanSize(ds.size)
-				}
-			}
-		}
-		if !e.mod.IsZero() {
-			date = shortDate(e.mod, now)
-		}
-		text := name
-		if nameW > 0 {
-			text = truncateName(text, nameW)
-		}
-		t.SetCell(i, colMark, tview.NewTableCell(mark).SetTextColor(color).SetAttributes(attr))
-		t.SetCell(i, colIcon, tview.NewTableCell(string(iconFor(e, basic))).SetTextColor(iconColor(e)))
-		t.SetCell(i, colName, tview.NewTableCell(escapeName(text)).
-			SetTextColor(color).SetAttributes(attr).SetExpansion(1))
-		t.SetCell(i, colSize, tview.NewTableCell(fmt.Sprintf("%*s", sizeColW, size)).SetTextColor(color))
-		t.SetCell(i, colDate, tview.NewTableCell(fmt.Sprintf("%-*s", dateColW, date)).SetTextColor(color))
-	}
+	c.basic = p.fm != nil && p.fm.basicIcons
+	c.now = time.Now()
+	c.reset()
 	if row >= len(p.entries) {
 		row = len(p.entries) - 1
 	}

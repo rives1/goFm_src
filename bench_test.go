@@ -145,3 +145,27 @@ func BenchmarkCopySmallFiles(b *testing.B) {
 		}
 	}
 }
+
+// A mark in a flat view of 200 000 files and the frame after it (v1.24): what one
+// press of Space or Ins costs, render plus drawing.
+func BenchmarkMarkAndDraw200k(b *testing.B) {
+	p := benchPanel(b, 200_000, 0)
+	p.flat = true
+	p.render()
+	s := tcell.NewSimulationScreen("UTF-8")
+	_ = s.Init()
+	s.SetSize(100, 40)
+	p.table.SetRect(0, 0, 100, 40)
+	p.table.Draw(s)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		name := p.entries[i%len(p.entries)].name
+		if p.marked[name] {
+			delete(p.marked, name)
+		} else {
+			p.marked[name] = true
+		}
+		p.render()
+		p.table.Draw(s)
+	}
+}

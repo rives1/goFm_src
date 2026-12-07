@@ -197,12 +197,10 @@ func TestRowLayoutWithIcons(t *testing.T) {
 	}
 	// cursor row: cursor text colour in the active panel, family colour otherwise
 	p.table.Select(2, 0)
-	p.styleCursorIcon()
 	if fg, bg, _ := p.table.GetCell(2, colIcon).SelectedStyle.Decompose(); fg != colCursorFg || bg != colCursorBg {
 		t.Error("active cursor row")
 	}
 	fm.active = fm.right
-	p.styleCursorIcon()
 	if fg, bg, _ := p.table.GetCell(2, colIcon).SelectedStyle.Decompose(); fg != fileTypes[family("x.pdf")].color || bg != colCursorOffBg {
 		t.Error("inactive cursor row")
 	}

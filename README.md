@@ -266,7 +266,7 @@ The 2-second tolerance covers FAT/exFAT drives and many NAS, which store times w
 
 Marked folders are measured at most three at a time, so marking hundreds of folders on a NAS or a spinning disk does not start hundreds of competing scans.
 
-**Large listings (since 1.20).** Sorting a folder or a flat view is more than twice as fast (200 000 names in about 60 ms), and redrawing the rows after a mark or a refresh is about 20% faster. Since 1.23 the quick search in a flat view of 200 000 files takes about 7 ms per letter (31 ms before).
+**Large listings (since 1.20).** Sorting a folder or a flat view is more than twice as fast (200 000 names in about 60 ms), and redrawing the rows after a mark or a refresh is about 20% faster. Since 1.23 the quick search in a flat view of 200 000 files takes about 7 ms per letter (31 ms before). Since 1.24 a panel builds only the rows on screen: marking an item in a flat view of 200 000 files and redrawing takes about 8 ms instead of about 400 ms.
 
 ## Progress
 

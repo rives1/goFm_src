@@ -2,6 +2,12 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.24 — 2026-12-07
+
+Faster with large listings, same behaviour.
+
+- **Virtual table**: a panel no longer builds the cells of every row each time something changes; it builds only the rows on screen, when they are drawn. Marking an item (Space, Ins, Shift+arrows, right click) in a flat view of 200 000 files, with the redraw that follows, takes about **8 ms instead of about 400 ms**, and allocates 0.2 MB instead of 357 MB (measured on Linux with `BenchmarkMarkAndDraw200k`). The same gain applies to every redraw of the rows: automatic refresh, folder totals arriving, sort, filter, colour scheme, icons.
+
 ## 1.23 — 2026-12-07
 
 - **Folder history**: each panel remembers the folders it has shown during the session, like a web browser. **Alt+←** goes back, **Alt+→** forward, and the cursor returns to the item it was on; a new move after going back drops the folders ahead. Folders inside archives are included (the archive is opened again). If a folder no longer exists (or cannot be opened), a message says so, the folder is removed from the history and the panel stays where it is. At the ends of the history the status bar says *no previous* / *no next folder*. The history is not kept after quitting (at most 100 folders per panel). In the tree Alt+←/→ do nothing.
