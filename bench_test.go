@@ -111,3 +111,37 @@ func BenchmarkPrepareCopy(b *testing.B) {
 func prepareCopy(o *opCtx, pairs []copyPair, move bool) int {
 	return len(o.scan(pairs, move).conflicts)
 }
+
+// Quick search in a flat view of 200 000 files (v1.23): a letter that matches near
+// the end of the listing, so every file name is looked at.
+func BenchmarkJumpToFlat200k(b *testing.B) {
+	p := benchPanel(b, 200_000, 0)
+	p.flat = true
+	p.render()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		p.jumpTo("zzz") // no match: both passes over every entry
+	}
+}
+
+// Copy of 200 small files with the portable copy (v1.23): allocations per file.
+func BenchmarkCopySmallFiles(b *testing.B) {
+	src := b.TempDir()
+	for i := 0; i < 200; i++ {
+		if err := os.WriteFile(filepath.Join(src, fmt.Sprintf("f%03d.txt", i)), make([]byte, 4096), 0o644); err != nil {
+			b.Fatal(err)
+		}
+	}
+	des, _ := os.ReadDir(src)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		dst := b.TempDir()
+		o := &opCtx{}
+		for _, de := range des {
+			fi, _ := de.Info()
+			if err := copyFileGo(o, filepath.Join(src, de.Name()), filepath.Join(dst, de.Name()), fi); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+}

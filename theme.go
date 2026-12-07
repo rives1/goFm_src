@@ -163,7 +163,9 @@ func family(name string) int {
 }
 
 // entryStyle returns the colour and attributes of a row, before the cursor is applied.
-func entryStyle(e entry, marked bool) (tcell.Color, tcell.AttrMask) {
+// The entry is passed by pointer (v1.23): it is about 150 bytes, copied for every
+// row drawn when passed by value.
+func entryStyle(e *entry, marked bool) (tcell.Color, tcell.AttrMask) {
 	switch {
 	case marked:
 		return colMarked, tcell.AttrBold

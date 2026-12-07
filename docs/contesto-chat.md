@@ -1,6 +1,6 @@
-# gofm — contesto per proseguire in una nuova chat (versione 1.22)
+# gofm — contesto per proseguire in una nuova chat (versione 1.23)
 
-> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.22**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
+> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.23**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
 
 ## A. Dove sono le cose
 
@@ -8,32 +8,27 @@
 - **Copia locale** (PC dell'utente): `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`.
 - **Cartella dei pacchetti**: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\`, con `gofm-<versione>-windows.zip`, `.sha256`, `gofm-<versione>-repo.zip`, `gofm-<versione>-specifiche-compatte.md`, `gofm-<versione>-contesto-chat.md` e `microsoft-false-positive-submission.md`. Nel repository: `docs/contesto-chat.md`.
 - **Stato git al 07/12/2026**:
-  - 1.21 pubblicata (Release `v1.21`, commit `65cbdba`) e dopo il commit `ea1a19c` "Test: TestQueuePane senza dipendenza dai tempi", inviato;
-  - commit `versione 1.22` con tag annotato `v1.22` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati (`v1.21` e precedenti).
-- **SHA-256 dell'eseguibile**: nelle note della Release `v1.22` su GitHub e nel file `gofm-1.22-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
+  - 1.22 pubblicata (Release `v1.22`, commit `cf118dd`) e dopo il commit `f30b3bb` "Script di compilazione locale (scripts/build-local.ps1)", inviati dall'utente;
+  - commit `versione 1.23` con tag annotato `v1.23` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati (`v1.22` e precedenti).
+- **SHA-256 dell'eseguibile**: nelle note della Release `v1.23` su GitHub e nel file `gofm-1.23-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
 
 ## B. In sospeso
 
-1. **Push** della 1.22 e controllo della Release (SHA-256 di `gofm.exe` uguale a quello atteso). La 1.21 è pubblicata; la CI, corretta con `f237c54` e con `ea1a19c` (test della coda senza dipendenza dai tempi), va ricontrollata su GitHub con la 1.22.
-   - **Ambiente cloud della 1.22**: sviluppo fatto nel cloud da un clone di GitHub (sessione non collegata al PC); Go 1.27.3 da `actions/go-versions`, moduli `golang.org/x/*` e `gopkg.in/*` da un proxy locale ricostruito dalle copie GitHub (`mkzip` con `golang.org/x/mod/zip.CreateFromDir`; attenzione alle pseudo-versioni `vX.Y.Z-dev.0.<data>-<commit>`: la data segue un punto, non un trattino), `go mod verify` superato.
-2. **Prove su Windows reale** della 1.22: Ctrl+L in Windows Terminal e nella console classica (lo schermo si ridisegna da zero, avviso, marcature e cursore restano; anche dall'albero, dal riquadro durante una copia e con una finestra aperta); ordinamento per dimensione (Alt+O) su una cartella grande e su una share (tempo delle misure, cartelle che si riposizionano, `…` nella colonna, Alt+O di nuovo che le ferma).
-   Della 1.21: Ctrl+T da una cartella sotto `AppData` (l'albero arriva alla cartella, `AppData` attenuata, le altre nascoste secondo Alt+H) e da un percorso con nomi corti (es. avvio con `gofm C:\PROGRA~1`), in Windows Terminal; logica già provata con i test su Windows 11.
-   La 1.20 non ha cambiamenti visibili (benchmark e test già eseguiti su Windows 11). Della 1.19 le prove sono state **fatte dall'utente il 05/11/2026, tutte superate** (riquadro delle operazioni in Windows Terminal e nella console classica, clic sui pulsanti Pause/Cancel/Remove, pausa durante una copia grande, due copie in coda verso una share, Ctrl+W con una copia in corso); riportate in `docs/gofm-documentazione.md` §11 con la 1.20. Della 1.19 resta da provare solo l'avviso dello script di installazione su un PC ARM.
-   Della 1.18: doppio clic in Windows Terminal e nella console classica; Pause/Resume durante una copia grande verso una share (con `CopyFileExW` e, tra cartelle dello stesso server, con la copia lato server: lì la pausa può scattare solo a fine file); Ctrl+R con cambio di sole maiuscole su NTFS e su share; Ctrl+U; vista piatta con nomi doppi.
-   Della 1.17: F5/F6 verso una share con molti file già presenti (confronto dei tempi con la 1.16: è il guadagno atteso maggiore); Ctrl+A su molte cartelle di un NAS; barra dei tasti abbreviata.
-3. **Prove delle versioni precedenti** ancora da fare: 1.16 Ctrl+I/O/P/W, Shift+Canc, clic destro; 1.15 barra di scorrimento con il mouse, Shift+frecce; 1.14 Ctrl+T e Ctrl+K, albero su unità di rete lente.
-4. **Ottimizzazioni valutate e non ancora fatte** (valutazione dell'11/11/2026, fatti i punti 2 e 3 nella 1.20): tabella "virtuale" che costruisce solo le righe visibili (punto 1, il guadagno maggiore: render ≈ 220 ms con 200 000 voci, a ogni marcatura); piccoli interventi (punto 4: nome base minuscolo per la ricerca digitando in vista piatta, voci passate per puntatore a icone e colori, buffer della copia Go riusato); lettura parallela delle cartelle in vista piatta e preparazione della copia su share (punto 5, da valutare). Dalla valutazione del 02/11/2026: ricerca per contenuto in parallelo (punto 4), tabella "virtuale" che costruisce solo le righe visibili (punto 6: render ≈ 250 ms con 200 000 voci), archivi grandi (9), lettura asincrona dei rami dell'albero (10).
-5. **Scelte di Claude da confermare**: (1.22) una cartella ancora in misura conta come la più piccola; durante il riordino il cursore segue il suo elemento (non resta sulla riga); Ctrl+L con una finestra aperta ridisegna soltanto; Ctrl+L nella barra dei tasti dopo Alt+I; F12 con l'ordinamento per dimensione rimisura le cartelle (setMarks azzera le misure). (1.19) estrazione con F5 in un archivio, ZIP e cancellazione restano fuori coda (finestra modale, possono girare insieme a una copia della coda); mentre una domanda è aperta non si mette in coda altro (la domanda è modale); Ctrl+F2, Ctrl+W e Alt+Q funzionano anche dal riquadro e una finestra aperta da lì gli rende il focus; il riquadro mostra al massimo 3 operazioni in attesa (le altre con ↑↓); F8 senza operazioni dà solo un avviso. (1.18) (1.18) chiudendo l'albero il pannello destro, se era già sulla stessa cartella, mantiene il suo cursore; con nomi doppi in vista piatta il "primo" è il primo nell'ordine dell'elenco; Ctrl+U rifiutato con l'albero aperto; Pause ha il focus (Invio mette in pausa, Esc annulla). (1.17) un file aggiunto nella sorgente dopo la preparazione della copia non viene copiato; 3 misure di cartelle in parallelo. (1.16) dopo Ctrl+O/Ctrl+I le marcature restano; Ctrl+O/I/P subito dopo Ctrl+A nella barra. (1.15) Shift+PgUp/PgDn/Home/End includono la riga d'arrivo solo se è la prima o l'ultima; nell'albero Shift+frecce sono movimenti normali. (1.14) Ctrl+T rifiutato anche dall'elenco share; albero non ricordato; nessuna ricerca digitando nell'albero. (1.13) `gofm.ini` letto anche in una cartella non scrivibile; `networkDelete` + `networkDeleteDefault`; *Merge* predefinito.
-6. **Defender**: segnalazione a Microsoft (`microsoft-false-positive-submission.md`); soluzione stabile = firma del codice (serve un account dell'utente).
-7. **Prove su Windows della 1.12** ancora da fare (tipi di unità, Canc in rete, F4, clic sulla barra dei tasti, decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9, Ctrl+A).
-8. **Domanda aperta** sull'alternativa a *Cascadia Mono NF* (va chiesto il motivo).
+1. **Push** della 1.23 e controllo della Release (SHA-256 di `gofm.exe` uguale a quello atteso; CI verde).
+2. **Prove su Windows reale della 1.23**: prima di tutto **Alt+←/→ in Windows Terminal**, che per impostazione predefinita li usa per spostarsi tra i riquadri divisi (*moveFocus*): con un solo riquadro il tasto potrebbe non arrivare a gofm. Se non arriva: togliere i due collegamenti nelle impostazioni di Windows Terminal (rimedio scritto nel README) oppure scegliere altri tasti. Poi Alt+←/→ nella console classica, storico con archivi e share, cartella cancellata. Resta da provare, se mai servirà, l'avviso ARM della 1.19. **Tutte le altre prove delle versioni 1.12–1.22 sono state fatte dall'utente il 07/12/2026, superate** (elenco in `docs/gofm-documentazione.md` §11).
+3. **Piano delle prossime versioni** (deciso dall'utente il 07/12/2026, file dei punti aperti): **1.24** tabella "virtuale" che costruisce solo le righe visibili (punto A: render ≈ 220 ms con 200 000 voci a ogni marcatura); **1.25** ricerca per contenuto in parallelo (B), lettura parallela delle cartelle per vista piatta e preparazione delle copie su share (C), lettura in background dei rami dell'albero (E); **1.26** archivi grandi (D). Fatto nella 1.23 il punto F (piccoli interventi).
+4. **Scelte di Claude**: tutte quelle dalla 1.13 alla 1.22 **confermate dall'utente il 07/12/2026** (anche: operazioni fuori coda restano fuori coda; Ctrl+L nella barra dopo Alt+I). Nuove della 1.23 da confermare: lo storico comprende elenco unità, elenco share e cartelle negli archivi; un luogo che non si apre per qualsiasi motivo (anche una share irraggiungibile) viene tolto; nell'albero Alt+←/→ danno solo l'avviso; il cursore torna sull'elemento su cui era.
+5. **Defender**: chiuso il 07/12/2026: le versioni recenti non vengono più segnalate; nessuna segnalazione a Microsoft, firma del codice non richiesta.
+6. **Domanda aperta sul font** *Cascadia Mono NF*: nel file dei punti aperti la risposta al punto 3.1 era il testo della richiesta sullo storico (copiato lì per errore); va richiesto il motivo dell'alternativa (non installare font, aspetto, non funziona, altro Nerd Font, non serve più).
+7. **File dei punti aperti**: `gofm-punti-aperti.md` nella cartella dei pacchetti, compilato dall'utente il 07/12/2026 e applicato nella 1.23 (push 1.22 fatto, `build.cmd` già tolto, tre file recuperati).
+8. **Ambiente cloud** (dalla 1.22, sessioni non collegate al PC): Go 1.27.3 da `actions/go-versions`, moduli `golang.org/x/*` e `gopkg.in/*` da un proxy locale ricostruito dalle copie GitHub (`mkzip` con `golang.org/x/mod/zip.CreateFromDir`; nelle pseudo-versioni `vX.Y.Z-dev.0.<data>-<commit>` la data segue un punto), `go mod verify` superato; commit e tag creati nel cloud e portati nella copia locale con un **bundle git** (`git fetch <bundle> "refs/tags/v<x>:refs/tags/v<x>"` e `git merge --ff-only v<x>`), così il commit è identico e il pacchetto si compila nel cloud.
 
 ## C. Regole di lavoro (fissate dall'utente)
 
 - Risposte in **italiano**, dirette e critiche; spiegare i concetti, se possibile in modo visuale.
 - Agire solo con certezze condivise dagli esperti; **fare domande prima di implementare** quando qualcosa è ambiguo.
 - Interfaccia del programma, README e `gofm.ini` in **inglese**.
-- **A ogni nuova versione aggiornare sempre**: `const version`; CHANGELOG (testo della Release); README; `docs/gofm-documentazione.md` con test (§10), limiti (§11), storico (§12), prompt (§13); le specifiche compatte; **questo file di contesto** (regola della v1.15: `gofm-<v>-contesto-chat.md` nella cartella dei pacchetti con gli SHA-256, copia in `docs/contesto-chat.md` nel repository che per gli hash rimanda alle note della Release, perché Go incorpora il commit nell'eseguibile; inviato anche nella chat); commit `versione <x>` e tag annotato `v<x>` nella copia locale (li prepara Claude; il push lo fa l'utente); il pacchetto compilato.
+- **A ogni nuova versione aggiornare sempre**: `const version`; CHANGELOG (testo della Release); README; `docs/gofm-documentazione.md` con test (§10), limiti (§11), storico (§12), prompt (§13); le specifiche compatte; **questo file di contesto** (regola della v1.15: `gofm-<v>-contesto-chat.md` nella cartella dei pacchetti con gli SHA-256, copia in `docs/contesto-chat.md` nel repository che per gli hash rimanda alle note della Release, perché Go incorpora il commit nell'eseguibile; inviato anche nella chat); commit `versione <x>` e tag annotato `v<x>` nella copia locale (li prepara Claude; il push lo fa l'utente); il pacchetto compilato. **Il pacchetto compilato va sempre anche in `goFm_src\dist\`** (regola dell'utente del 07/12/2026, come per la 1.21): cartella `gofm-<v>\` completa (`gofm.exe`, README, CHANGELOG, LICENSE, THIRD_PARTY_NOTICES, `windows-terminal\`), `gofm-<v>-windows.zip`, `.sha256` e `release-notes.md`, cioè l'uscita di `scripts/build-release.sh` dal clone pulito del tag; le versioni precedenti già in `dist` restano.
 - Licenza MIT, "Copyright (c) 2026 rives".
 
 ## D. Note tecniche sull'ambiente di sviluppo (per Claude)
@@ -62,6 +57,7 @@
 | 1.9 | icone per tipo di file (Nerd Font / simboli, Alt+I) |
 | 1.10 | correzione del focus alla chiusura delle finestre; seconda conferma per cartelle con sottocartelle; riepilogo dei tasti; F12 per nome+dimensione+data; Release GitHub con pacchetto |
 | 1.11 | Go 1.27.3 fissato; metadati Windows (versione, manifest, icona); build riproducibile; nota sui falsi positivi degli antivirus |
+| 1.23 | storico delle cartelle per pannello con Alt+←/→ (cursore restituito, archivi, luoghi spariti tolti); ricerca in vista piatta 4 volte più veloce; buffer della copia portabile riusato |
 | 1.22 | cartelle ordinate per dimensione (tutte misurate in background, riordino man mano); Ctrl+L aggiorna tutto e ridisegna lo schermo |
 | 1.21 | albero (Ctrl+T) sotto le cartelle nascoste (antenati nascosti elencati, attenuati) e da percorsi con nomi corti 8.3 (nomi lunghi); CI di nuovo verde (a capo LF con `.gitattributes`, test indipendenti dall'ambiente) |
 | 1.20 | prestazioni: ordinamento per indici (200 000 voci 145 → 62 ms per nome, 126 → 47 ms per dimensione, stesso ordine), escape delle righe solo con `[` (render −18%); misure su Windows |
@@ -76,9 +72,9 @@
 
 ---
 
-## Specifiche compatte 1.22
+## Specifiche compatte 1.23
 
-Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.22-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
+Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.23-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
 
 ### 0. Regole di lavoro
 
@@ -89,7 +85,7 @@ Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel 
   3. README (inglese);
   4. `docs/gofm-documentazione.md`, compresi test, limiti, storico e prompt di rigenerazione (§13);
   5. queste specifiche compatte (`gofm-<versione>-specifiche-compatte.md`) e il **file di contesto** (`gofm-<versione>-contesto-chat.md` nella cartella dei pacchetti, con gli SHA-256, e `docs/contesto-chat.md` nel repository, che rimanda alla Release per gli hash), inviato anche nella chat (v1.15);
-  6. **pubblicazione su GitHub**: tutti i file (anche `.github/` e `.gitignore`) nella copia locale `goFm_src`, `git add -A`, commit `versione <x>`, tag annotato `v<x>` preparati da Claude; l'utente esegue `git push --follow-tags`. Il workflow `release.yml` pubblica la Release con il **pacchetto compilato** `gofm-<x>-windows.zip` e il suo `.sha256`.
+  6. **pubblicazione su GitHub**: tutti i file (anche `.github/` e `.gitignore`) nella copia locale `goFm_src`, `git add -A`, commit `versione <x>`, tag annotato `v<x>` preparati da Claude; l'utente esegue `git push --follow-tags`. Il workflow `release.yml` pubblica la Release con il **pacchetto compilato** `gofm-<x>-windows.zip` e il suo `.sha256`. Lo stesso pacchetto (cartella `gofm-<x>\`, zip, `.sha256`, `release-notes.md`) va sempre anche in `goFm_src\dist\` della copia locale (regola del 07/12/2026).
 - Licenza **MIT**, "Copyright (c) 2026 rives". Repository pronto per GitHub.
 - Prima di implementare, chiarire con domande i punti ambigui.
 
@@ -97,7 +93,7 @@ Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel 
 
 File manager a **doppio pannello** per il terminale di Windows (Windows Terminal consigliato, funziona anche nella console classica), stile Norton/Midnight/Total Commander. **Go** (minimo 1.24; release compilate con **Go 1.27.3**, fissato in `go.mod` con `toolchain go1.27.3` e nei workflow), un solo eseguibile senza dipendenze: `gofm.exe` (x64, circa 7 MB; nessuna build ARM64 dalla v1.19). Librerie: tview v0.42, tcell v2.13.10, uniseg, bodgit/sevenzip v1.6 (7z in sola lettura), fsnotify v1.8, x/sys, x/text. Compila e gira anche su Linux e macOS, per sviluppo e test.
 
-Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.22 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
+Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.23 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
 
 ### 2. Interfaccia
 
@@ -209,6 +205,7 @@ I test verificano che ogni famiglia disti almeno 120 dal giallo e almeno 60 dall
 | **Alt+F7** / **Ctrl+F7** | cerca / filtro (v1.12; erano Alt+S / Alt+F) |
 | Alt+U / Alt+L / Alt+V | estrai / vai a percorso / elenco unità |
 | **Ctrl+L** | aggiorna tutto e ridisegna lo schermo (v1.22, §5.24) |
+| **Alt+← / Alt+→** | indietro / avanti nello storico delle cartelle del pannello (v1.23, §5.25) |
 | Alt+E / Alt+O / **Alt+D** / Alt+H / Alt+R / Alt+I / Alt+Q | stesso luogo nell'altro pannello / tipo di ordinamento / **inverte il senso** (v1.12) / nascosti / aggiorna, rilegge `gofm.ini` (v1.13) e rimisura / icone Nerd Font ↔ simboli / esci |
 | **Ctrl+F2** | riepilogo di tutti i tasti (v1.12; era Alt+F1), con la versione nel titolo ` gofm <v> — Keys — Esc to close ` e nella prima riga (v1.19) |
 | **Ctrl+F9** | schema di colori successivo (v1.12) |
@@ -238,7 +235,7 @@ Le operazioni agiscono sui selezionati, altrimenti sull'elemento sotto il cursor
 - **Motore di copia**:
   - un unico motore per tutta la selezione, 4 file in parallelo, un solo file ≥ 64 MB alla volta;
   - su Windows `CopyFileExW` con callback di avanzamento e annullamento (`PROGRESS_CANCEL`), `COPY_FILE_NO_BUFFERING` per file ≥ 256 MB, percorsi `\\?\`;
-  - altrove copia con buffer da 1 MB.
+  - altrove copia con buffer da 1 MB (dalla v1.23 da un `sync.Pool` e davvero usato: destinazione avvolta per nascondere `ReadFrom`).
 - Lo **spostamento** rinomina subito ciò che può (stessa unità) e copia il resto; l'origine viene eliminata solo per gli elementi copiati completamente.
 - Avanzamento: finestra ` Working ` con barra da 60 caratteri, percentuale, `X of Y · velocità/s · m:ss left` (velocità media sugli ultimi 5 s) e pulsante Cancel. **Copia, spostamento e incolla** dalla v1.19 non la usano: girano nel **riquadro delle operazioni** in coda, con Pause/Resume, Cancel, Remove (§5.21).
 
@@ -386,6 +383,9 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 ##### 5.24 Novità della v1.22
 - **Cartelle per dimensione**: `measuresAll()` = ordinamento per dimensione su una cartella su disco o in un archivio (non unità, share, vista piatta). `measureFolders()` (da `load` e `setMarks`) avvia `ensureSize` per **ogni** cartella (misura ricorsiva in background, 3 alla volta, come le marcate); altrimenti annulla e dimentica le misure delle non marcate. `sortEntries` imposta `dsize` = totale o −1; `entryCmp` per dimensione confronta `dsize` fra cartelle (cartelle sempre prima dei file). All'arrivo di un totale `resortSoon` → `resort()`: riordino senza rileggere, cursore sullo stesso nome, scorrimento conservato. Colonna `…` poi il totale per ogni cartella; smarcare non annulla. Dentro un archivio totali immediati e riordino subito in `load`. Scelta dell'utente: misurare **tutte** le cartelle (anche in rete).
 - **Ctrl+L** (`fullRefresh`), intercettato in `FM.keys` prima di riquadro e albero: `reloadSettings`, `tree.refresh()` se aperto, `resetSizes` e `diskAt` azzerato nei due pannelli, rilettura (con l'albero solo il pannello destro), `recolor`, avviso `Refreshed: folders, settings and screen` (salvo un errore di `gofm.ini`), `Application.Sync()` (ridisegno completo). Con una finestra aperta solo `Sync`. Barra `C+l Refresh` dopo Alt+I; riepilogo nella sezione *View*. Alt+R invariato.
+##### 5.25 Novità della v1.23
+- **Storico delle cartelle** (`history.go`): per pannello, solo sessione, massimo 100 voci (`histMax`). Voce `histLoc{dir, arch, inner, sel}`; `noteLocation(prevSel)` alla fine di ogni `load` riuscito: stesso luogo della voce corrente → niente (riletture, vista piatta, filtro); altrimenti `sel` della voce lasciata = elemento che aveva il cursore, voci in avanti scartate, nuovo luogo in fondo. **Alt+←/→** (`goHistory(∓1)`, prima di Ctrl+frecce in `FM.keys`): estremi → avviso `History: no previous folder` / `no next folder`; altrimenti `histNav` = vero e `openLoc` (cartella con `tryChdir(dir, sel)`; archivio: stat, `openArchive`, cartella interna esistente, `tryChdir` alla cartella che lo contiene, archivio aperto su `inner` con il cursore su `sel`). Errore → voce tolta, pannello fermo, finestra ` History ` `It no longer exists:` / `It cannot be opened:` + luogo + errore + `It has been removed from the history.` Albero: avviso dell'albero. Scelte dell'utente: per pannello, solo sessione, luogo sparito tolto e pannello fermo. Windows Terminal lega Alt+frecce a *moveFocus*: da verificare.
+- **Piccole ottimizzazioni (F)**: ricerca digitando in vista piatta con `filepath.Base` del nome minuscolo già tenuto (200 000 file: 31 → 7 ms per tasto); `copyFileGo` con buffer da `sync.Pool` e `writerOnly` (il buffer prima era ignorato da `io.CopyBuffer` per via di `ReadFrom`: 1 MB allocato per file per nulla; solo fuori da Windows); `entryStyle`, `iconFor`, `iconColor`, `entryKind` con `*entry` (nessun guadagno misurabile).
 
 ### 6. Codice
 
@@ -411,6 +411,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 | tree.go | vista ad albero (v1.14) |
 | prefix.go | prefisso ai nomi (v1.14); `afterRename` |
 | capitalize.go | iniziali maiuscole, Ctrl+R (v1.18) |
+| history.go | storico delle cartelle per pannello, Alt+←/→ (v1.23) |
 | queue.go | coda di copia/spostamento/incolla, riquadro delle operazioni, F8, uscita con conferma (v1.19) |
 | scrollbar.go | barra di scorrimento e Shift+movimento (v1.15) |
 | clipboard.go | appunti di gofm e clic destro (v1.16) |
@@ -425,6 +426,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 | scripts/make-small-icons.py | icone a 32 e 48 px disegnate a pixel (Pillow) |
 | v111_test.go | compilatore fissato, risorse Windows |
 | v112_test.go | schemi, unità, ordinamento, tasti, barra e clic, editor, conflitti, cancellazione definitiva |
+| v123_test.go | storico (avanti/indietro con cursore, estremi, cartella sparita, archivi, limite di 100, Ctrl+U, albero), ricerca in vista piatta |
 | v122_test.go | cartelle per dimensione (misura, ordine, colonna, Alt+D, smarcatura, uscita dall'ordinamento, archivio, riordino con il cursore), Ctrl+L (pannelli, finestra aperta, albero, riquadro), barra e riepilogo |
 | v121_test.go | albero con cartelle nascoste sul percorso (Ctrl+T e ritorno, ramo già letto riletto, Alt+R, cartella mancante) |
 | v121_windows_test.go | (solo Windows) albero e pannello destro da un percorso con nomi corti 8.3 |
@@ -449,7 +451,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - **Compilatore (v1.11)**: Go 1.27.3 in `GO_VERSION` dei due workflow (con `GOTOOLCHAIN=local`) e nella riga `toolchain` di `go.mod`; lo script si ferma se `go env GOVERSION` è diverso; un test verifica che workflow e `go.mod` coincidano. Fino alla 1.10 `setup-go` leggeva la riga `go 1.24.0` e usava Go 1.24.0.
 - **Metadati Windows (v1.11)**: `go tool go-winres make --arch amd64 --product-version <v> --file-version <v>` da `winres/winres.json` (go-winres v0.3.3, 0BSD, registrato come `tool` in `go.mod`). Versione (ProductName gofm, CompanyName rives, FileDescription, LegalCopyright, OriginalFilename gofm.exe, Comments con il link), manifest `asInvoker` + `longPathAware`, icona originale a due pannelli (256, 48, 32 e 16 px; 32 e 48 dalla v1.13). I `.syso` sono generati dallo script e ignorati da git. Build deterministica (verificato).
 - **Note di rilascio**: compilatore, commit e SHA-256 dell'eseguibile. **Build riproducibile**: per la 1.10 verificato che la ricompilazione del commit dia gli stessi byte della Release; per la 1.13 due compilazioni dal tag danno gli stessi byte.
-- **Antivirus**: la 1.10 è stata segnalata da Defender come `Trojan:Win32/Bearfoos.B!ml` (euristica ML, falso positivo tipico dei binari Go non firmati). Testo per Microsoft in `microsoft-false-positive-submission.md`. Soluzione stabile non ancora attiva: **firma del codice** (SignPath Foundation o Azure Trusted Signing, serve un account dell'utente).
+- **Antivirus**: (07/12/2026) le versioni recenti non vengono più segnalate; nessuna segnalazione a Microsoft e nessuna firma del codice (decisione dell'utente). La 1.10 era stata segnalata da Defender come `Trojan:Win32/Bearfoos.B!ml` (euristica ML, falso positivo tipico dei binari Go non firmati). Testo per Microsoft in `microsoft-false-positive-submission.md`. Soluzione stabile non ancora attiva: **firma del codice** (SignPath Foundation o Azure Trusted Signing, serve un account dell'utente).
 - `go.mod` è standard. Il `go.sum` è stato costruito da mirror GitHub con un metodo verificato, perché `golang.org` e `sum.golang.org` non erano raggiungibili.
 - Compilazione: `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w"` (nessuna build ARM64 dalla v1.19).
 - In un ambiente senza accesso a `golang.org` servono i `replace` verso `github.com/golang/*` oppure un proxy locale (`GOPROXY=file://…`, `GONOPROXY=github.com`).
@@ -467,6 +469,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - Coda: le domande sono modali (mentre una è aperta non si mette in coda altro); nessun blocco sui file in coda; le operazioni fuori coda possono girare insieme a una della coda.
 - Ricerca digitando solo con le minuscole; Blocco Maiuscole sconsigliato.
 - Ordinamento per dimensione: misura di tutte le cartelle, lenta e pesante su alberi grandi o share lente; le cartelle cambiano posto mentre si naviga (il cursore segue il suo elemento).
+- Storico delle cartelle: solo per la sessione, massimo 100 voci per pannello; un luogo che non si apre (anche una share momentaneamente irraggiungibile) viene tolto.
 - Vista piatta: modifiche nelle sottocartelle visibili solo con Alt+R.
 - Albero: rami letti all'apertura, aggiornati solo con Alt+R o quando il pannello destro rilegge quella cartella; per copiare o spostare si esce dall'albero.
 - Albero: con Ctrl+T da una cartella con un antenato illeggibile (permessi) si ferma all'ultimo antenato leggibile (nascoste e nomi corti 8.3 gestiti dalla v1.21).
@@ -481,15 +484,9 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - icona e proprietà del file in Esplora risorse; effetto dei metadati su Defender (prima verifica con la Release 1.11);
 - v1.12: tipi di unità e bus USB, cancellazione su unità di rete, F4 con Notepad, clic sulla barra, decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9 e Ctrl+A nei terminali Windows (nella console classica Ctrl+A potrebbe essere intercettato dalla selezione del testo).
 
-- v1.22: Ctrl+L nei terminali Windows (decodifica e ridisegno); ordinamento per dimensione su cartelle grandi e su share.
-- v1.21: albero sotto `AppData` e da un percorso con nomi corti nei terminali Windows (logica provata con i test su Windows 11).
-- v1.20: nulla di visibile; benchmark e test eseguiti su Windows 11.
-- v1.19: avviso ARM dello script di installazione ed esecuzione in emulazione x64. (Riquadro, clic sui pulsanti, pausa con una copia reale, coda verso una share e Ctrl+W verificati dall'utente su Windows il 05/11/2026.)
-- v1.18: doppio clic nei terminali Windows; pausa con `CopyFileExW` e con la copia lato server; Ctrl+R con cambio di sole maiuscole su NTFS e share; Ctrl+R/Ctrl+U nei terminali.
-- v1.17: guadagno della preparazione della copia su share Windows (atteso il maggiore); misura limitata su NAS.
-- v1.16: Ctrl+I (distinto da Tab), Ctrl+O, Ctrl+P, Ctrl+W, Shift+Canc e clic destro nei terminali Windows; nella console classica Ctrl+Tab arriva come Ctrl+I.
-- v1.15: mouse sulla barra (clic e trascinamento) e Shift+frecce/PgUp/PgDn/Home/End nei terminali Windows.
-- v1.14: Ctrl+T e Ctrl+K nei terminali Windows; albero su share lente (apertura dei rami sincrona).
+- v1.23: **Alt+←/→ in Windows Terminal** (che li lega a *moveFocus* tra riquadri divisi: con un solo riquadro il tasto potrebbe non arrivare; rimedio nel README) e nella console classica; storico con archivi e share.
+- v1.19: avviso ARM dello script di installazione ed esecuzione in emulazione x64.
+- **Verificato dall'utente su Windows il 07/12/2026**: tutte le prove aperte delle versioni 1.12–1.22 (v1.22 Ctrl+L e ordinamento per dimensione su cartelle grandi e share; v1.21 albero sotto `AppData` e da nomi corti; v1.18 doppio clic, Ctrl+R, Ctrl+U, nomi doppi in vista piatta, pausa verso una share; v1.17 F5/F6 verso una share piena, più veloce della 1.16, Ctrl+A su un NAS; v1.16 Ctrl+I/O/P/W, Shift+Canc, clic destro; v1.15 barra di scorrimento e Shift+frecce; v1.14 Ctrl+T, Ctrl+K, albero in rete lenta; v1.12 tipi di unità, Canc in rete, F4, clic sulla barra, Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9, Ctrl+A); il 05/11/2026 il riquadro della v1.19.
 - v1.13: cartella in sola lettura reale (`C:\Program Files`), avvio da collegamento o PATH, `gofm.ini` salvato da Notepad, icone a 32/48 px in Esplora risorse (cache delle icone).
 
 La CI di GitHub su `windows-latest` sarà la prima verifica.

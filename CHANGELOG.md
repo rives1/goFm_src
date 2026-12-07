@@ -2,6 +2,13 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.23 — 2026-12-07
+
+- **Folder history**: each panel remembers the folders it has shown during the session, like a web browser. **Alt+←** goes back, **Alt+→** forward, and the cursor returns to the item it was on; a new move after going back drops the folders ahead. Folders inside archives are included (the archive is opened again). If a folder no longer exists (or cannot be opened), a message says so, the folder is removed from the history and the panel stays where it is. At the ends of the history the status bar says *no previous* / *no next folder*. The history is not kept after quitting (at most 100 folders per panel). In the tree Alt+←/→ do nothing.
+- **Faster quick search in the flat view**: typing a letter in a flat view of 200 000 files takes about 7 ms instead of 31 ms, with almost no memory allocated (the file name is taken from the lower-case path already kept with each entry).
+- **Portable copy** (used on Linux and macOS, not on Windows, which copies with `CopyFileExW`): the 1 MB buffer is reused from file to file and actually used — until now each file allocated 1 MB that the copy never touched, copying 32 KB at a time. 200 small files: 216 MB → 0.2 MB allocated.
+- Colours and icons of the rows are computed from the entry in place instead of a copy of it (no measurable change: the time of a full redraw goes to building the table cells, which the next version addresses).
+
 ## 1.22 — 2026-12-07
 
 - **Folders sorted by size**: with the size sort (Alt+O) every folder is measured in the background (its files and subfolders, at most three folders at a time) and takes its place among the folders by its total; the size column shows the total (`…` while measuring) and the folders move into place as the totals arrive, with the cursor staying on its item. Folders are still listed before files, and by name and by date they already followed the active sort. Leaving the size sort stops the measurements. Inside an archive the totals are known at once; drive and share lists and the flat view (files only) are not measured. Before, every folder counted as size 0 and stayed in name order.

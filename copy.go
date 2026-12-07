@@ -280,8 +280,19 @@ func (o *opCtx) movePlan(pairs []copyPair, plan *copyPlan) {
 func (o *opCtx) copyPath(src, dst string) { o.copyAll([]copyPair{{from: src, to: dst}}) }
 func (o *opCtx) movePath(src, dst string) { o.moveAll([]copyPair{{from: src, to: dst}}) }
 
+// copyBufs holds the 1 MB buffers of copyFileGo (v1.23), reused from file to file
+// instead of one new buffer per file.
+var copyBufs = sync.Pool{New: func() any { b := make([]byte, 1<<20); return &b }}
+
+// writerOnly hides the ReadFrom method of *os.File. io.CopyBuffer hands the copy to
+// ReadFrom when the destination has one, and the buffer is then not used at all: an
+// *os.File copies from a reader that is not a file 32 KB at a time, with a buffer of
+// its own (found in v1.23: until then each file allocated 1 MB for nothing).
+type writerOnly struct{ io.Writer }
+
 // copyFileGo is the portable file copy: 1 MB buffer, byte counting and cancellation
-// through cancelReader, permissions and modification time preserved.
+// through cancelReader, permissions and modification time preserved. On Windows the
+// copy uses CopyFileExW instead (copyFileNative).
 func copyFileGo(o *opCtx, src, dst string, fi fs.FileInfo) error {
 	in, err := os.Open(src)
 	if err != nil {
@@ -292,7 +303,9 @@ func copyFileGo(o *opCtx, src, dst string, fi fs.FileInfo) error {
 	if err != nil {
 		return err
 	}
-	_, err = io.CopyBuffer(out, cancelReader{in, o}, make([]byte, 1<<20))
+	buf := copyBufs.Get().(*[]byte)
+	_, err = io.CopyBuffer(writerOnly{out}, cancelReader{in, o}, *buf)
+	copyBufs.Put(buf)
 	if cerr := out.Close(); err == nil {
 		err = cerr
 	}

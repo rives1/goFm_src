@@ -1,6 +1,6 @@
 # gofm — Documentazione di progetto e specifiche
 
-**Versione documentata:** 1.22 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
+**Versione documentata:** 1.23 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
 **Linguaggio:** Go (minimo 1.24; release compilate con **Go 1.27.3**) · **Piattaforma bersaglio:** Windows 64 bit x64 (su ARM tramite l'emulazione x64 di Windows 11; build ARM64 fino alla v1.18) · **Interfaccia:** inglese
 
 ---
@@ -34,7 +34,8 @@
   3. `README.md` (inglese);
   4. questa documentazione: intestazione, sezioni toccate, test (§10), limiti (§11), storico (§12) e **prompt di rigenerazione** (§13);
   5. le **specifiche compatte** (`gofm-<versione>-specifiche-compatte.md`) e il **file di contesto** per proseguire in un'altra chat (regola della v1.15): `gofm-<versione>-contesto-chat.md` nella cartella dei pacchetti e la stessa copia in `docs/contesto-chat.md` nel repository (stato del progetto, cose in sospeso, regole, note sull'ambiente di sviluppo, specifiche compatte); a fine lavoro il file viene anche inviato nella chat;
-  6. la **pubblicazione su GitHub** (§9.5): commit con **tutti** i file del repository e tag annotato `v<versione>`; il workflow pubblica la Release con il **pacchetto compilato** pronto da scaricare.
+  6. la **pubblicazione su GitHub** (§9.5): commit con **tutti** i file del repository e tag annotato `v<versione>`; il workflow pubblica la Release con il **pacchetto compilato** pronto da scaricare;
+  7. il **pacchetto compilato anche in `goFm_src\dist\`** della copia locale (regola dell'utente del 07/12/2026): cartella `gofm-<versione>\` completa, `gofm-<versione>-windows.zip`, `.sha256` e `release-notes.md`, cioè l'uscita di `scripts/build-release.sh` da un clone pulito del tag; le versioni precedenti già presenti in `dist` restano.
 - Licenza **MIT**, "Copyright (c) 2026 rives".
 
 ---
@@ -80,7 +81,7 @@ Avvio:
 gofm.exe                        :: entrambi i pannelli nella cartella corrente
 gofm.exe C:\Progetti D:\Backup  :: pannello sinistro e destro
 gofm.exe \\nas                  :: un pannello sull'elenco delle share di \\nas
-gofm.exe -h | --help | /?       :: stampa "gofm 1.22 — usage: gofm [left_folder] [right_folder]"
+gofm.exe -h | --help | /?       :: stampa "gofm 1.23 — usage: gofm [left_folder] [right_folder]"
 ```
 
 Un argomento non valido (inesistente o non cartella) viene sostituito dalla cartella corrente.
@@ -173,6 +174,7 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Versione nel riepilogo (v1.19) | Titolo ` gofm <versione> — Keys — Esc to close ` e prima riga `gofm <versione>` + indirizzo del repository; letta dalla costante `version`, quindi sempre aggiornata | Richiesta dell'utente (v1.19). Un test verifica che il CHANGELOG abbia la sezione della versione. |
 | Niente ARM64 (v1.19) | Si compila solo `gofm.exe` x64. Sui PC ARM Windows 11 lo esegue con l'emulazione x64 (Windows 10 su ARM no); lo script di installazione lo segnala | Richiesta dell'utente (v1.19). |
 | Cartelle per dimensione (v1.22) | Con l'ordinamento per dimensione **tutte le cartelle** dell'elenco vengono misurate in background (ricorsivamente, al massimo 3 alla volta) e si ordinano per totale, sempre prima dei file; si riposizionano man mano che arrivano le misure, con il cursore che resta sul suo elemento. Una cartella ancora in misura conta come la più piccola | Richiesta dell'utente (v1.22): l'ordinamento deve comprendere anche le cartelle, secondo il criterio attivo. Per nome e per data valeva già; per dimensione Windows dà 0 a ogni cartella, quindi serve la misura. Fra le alternative (misurare tutto, solo i dischi locali, solo le cartelle già misurate, lasciare per nome) l'utente ha scelto **misurare tutto**, sapendo che su alberi grandi o share lente il lavoro è pesante: lasciare l'ordinamento per dimensione lo interrompe. |
+| Storico delle cartelle (v1.23) | **Alt+←/Alt+→** indietro/avanti tra i luoghi mostrati dal pannello, come un browser; **uno per pannello**; **solo per la sessione** (al massimo 100 voci); il cursore torna sull'elemento su cui era; un nuovo spostamento dopo essere tornati indietro scarta i luoghi in avanti; sono compresi elenco unità, elenco share e cartelle dentro gli archivi. Luogo che non esiste più o non si apre: **messaggio, tolto dallo storico, il pannello resta dov'è** | Richiesta dell'utente (v1.23, file dei punti aperti); per pannello, solo sessione e comportamento con il luogo sparito scelti dall'utente fra le alternative (storico condiviso; salvato in `state.json`; prosegue alla prima cartella esistente; voce lasciata nello storico). Windows Terminal usa Alt+frecce per spostarsi tra i riquadri divisi (*moveFocus*): da verificare che con un solo riquadro il tasto arrivi a gofm (§11). |
 | Ctrl+L (v1.22) | **Aggiornamento completo**: rilegge `gofm.ini`, entrambi i pannelli (o albero e pannello destro), i totali delle cartelle e lo spazio libero, poi **ridisegna tutto lo schermo** (`Application.Sync`). Alt+R resta com'era | Richiesta dell'utente (v1.22) di una funzione che aggiorni i dati e ridisegni la maschera; tasto scelto dall'utente fra Ctrl+L nuovo, Alt+R esteso o entrambi. Ctrl+L è il tasto tradizionale dei terminali per ridisegnare lo schermo ed era libero. |
 | Compressione SMB | **Non attivata** | `COPY_FILE_REQUEST_COMPRESSED_TRAFFIC` richiede Windows 11 / Server 2022 e un server che la supporti; su LAN veloce può rallentare. Possibile opzione futura per la VPN. |
 
@@ -429,6 +431,7 @@ A ogni cambio di cartella riuscito su un percorso con lettera di unità, `lastDi
 | Ctrl+→ | **solo nel pannello sinistro**: il pannello destro mostra lo stesso luogo (vedi §6.19); nel pannello destro non fa nulla |
 | Ctrl+← | **solo nel pannello destro**: il pannello sinistro mostra lo stesso luogo; nel pannello sinistro non fa nulla |
 | Alt+E | come sopra, verso l'altro pannello in qualunque direzione |
+| Alt+← / Alt+→ | **indietro / avanti** nello storico delle cartelle del pannello (§6.43, v1.23) |
 | Alt+R | aggiorna entrambi i pannelli, rimisura le cartelle selezionate e **rilegge `gofm.ini`** (v1.13, §6.33; l'aggiornamento dei pannelli è comunque automatico, §6.22) |
 | Ctrl+L | **aggiorna tutto e ridisegna lo schermo** (§6.42, v1.22): come Alt+R più spazio libero e ridisegno completo; funziona anche dall'albero e dal riquadro delle operazioni; con una finestra aperta ridisegna soltanto |
 | Alt+I | icone: glifi Nerd Font ↔ simboli semplici (§3.9); la scelta è ricordata |
@@ -998,6 +1001,22 @@ La memoria dell'ordinamento resta quella di prima (le nuove allocazioni sono sol
 - Marcature, cursore, scorrimento, filtro, ordinamento e vista piatta restano; le operazioni in coda continuano.
 - Barra dei tasti: `C+l Refresh` dopo `Alt+I Icons`; riepilogo Ctrl+F2: sezione *View*.
 
+### 6.43 Storico delle cartelle e piccole ottimizzazioni (v1.23)
+
+**Storico (`history.go`).**
+- Ogni `Panel` ha `hist []histLoc`, `histPos` e `histNav`. Una voce `histLoc` è `{dir, arch, inner, sel}`: cartella su disco (`""` = elenco unità, `\\server` = elenco share; per un archivio la cartella che lo contiene), file dell'archivio e cartella interna (con `/`), e `sel`, il nome su cui era il cursore quando il pannello ha lasciato il luogo. Due voci sono lo stesso luogo se coincidono archivio e cartella interna, oppure (fuori dagli archivi) la cartella con `samePath` (senza maiuscole su Windows); `sel` non conta.
+- **Registrazione**: alla fine di ogni `load` riuscito, `noteLocation(prevSel)` (`prevSel` = elemento sotto il cursore nell'elenco mostrato **prima** del caricamento). Se il luogo è quello della voce corrente non fa nulla (riletture, aggiornamento automatico, vista piatta, filtro, ordinamento); altrimenti salva `prevSel` nella voce che si lascia, scarta le voci in avanti, aggiunge il luogo e porta `histPos` in fondo. Oltre `histMax` = 100 voci si scartano le più vecchie. Il primo caricamento del pannello crea la prima voce. Un `tryChdir` fallito non registra nulla (il ritorno al luogo precedente coincide con la voce corrente).
+- **Alt+← / Alt+→** (`FM.keys`, KeyLeft/KeyRight con ModAlt senza Ctrl, prima di Ctrl+frecce; ricerca digitando azzerata): `goHistory(∓1)`. Agli estremi avviso `History: no previous folder` / `History: no next folder`. Altrimenti salva nella voce corrente il nome sotto il cursore, imposta `histNav` (così `noteLocation` non registra né tocca `sel`) e apre la voce con `openLoc`; riuscito, `histPos` passa alla voce aperta.
+- `openLoc`: fuori dagli archivi `tryChdir(dir, sel)`. Per un archivio: `os.Stat` del file, `openArchive` (elenco delle voci), controllo che la cartella interna esista (`archHasFolder`: voce con quel nome o con quel prefisso), poi `tryChdir` alla cartella che contiene l'archivio (chiude l'eventuale archivio mostrato) e apertura dell'archivio sulla cartella interna con il cursore su `sel`.
+- **Luogo che non si apre**: la voce esce dallo storico (`histPos` corretto se era prima), il pannello resta dov'è, finestra ` History ` con `It no longer exists:` (errore di tipo "non esiste") o `It cannot be opened:`, il luogo, l'errore e `It has been removed from the history.`
+- Con il focus sull'albero Alt+←/→ danno l'avviso dell'albero (prima andavano a `→`/`←` dell'albero); il pannello destro ha il suo storico anche con l'albero aperto. Ctrl+U scambia gli storici con i pannelli.
+- **Windows Terminal** lega per impostazione predefinita Alt+frecce a *moveFocus* (spostamento tra riquadri divisi). README: se il tasto non arriva, togliere i due collegamenti nelle impostazioni (*Actions*) o impostarli a `unbound`.
+
+**Piccole ottimizzazioni** (punto F della valutazione dell'11/11/2026; misure su Linux in `bench_test.go`, `BenchmarkJumpToFlat200k` e `BenchmarkCopySmallFiles` nuovi):
+- **Ricerca digitando in vista piatta** (`jumpTo`): il nome del file si prende con `filepath.Base` dal nome minuscolo già tenuto nella voce (`lname`) invece di `strings.ToLower(filepath.Base(nome))` per ogni voce e ogni tasto (la conversione in minuscolo non crea separatori, quindi il risultato è lo stesso). 200 000 file: 31 → **7 ms** per tasto, 404 000 → circa 1 000 allocazioni.
+- **Copia portabile** (`copyFileGo`, usata fuori da Windows): buffer da 1 MB da un `sync.Pool`, e destinazione avvolta in `writerOnly` per nascondere `(*os.File).ReadFrom`. Scoperto nella v1.23: con `ReadFrom` presente `io.CopyBuffer` non usava affatto il buffer passato (copia a 32 KB con un buffer proprio), quindi ogni file allocava 1 MB inutilmente. 200 file da 4 KB: 216 MB → **0,2 MB** allocati. Su Windows la copia usa `CopyFileExW` (§8.4): nessun effetto.
+- **Voci per puntatore** a `entryStyle`, `iconFor`, `iconColor`, `entryKind` (prima per valore, circa 150 byte per riga): nessun guadagno misurabile su `BenchmarkRender20k` (il costo è nella costruzione delle celle della tabella, oggetto della tabella "virtuale" prevista nella v1.24).
+
 ---
 
 ## 7. Architettura del codice
@@ -1014,6 +1033,7 @@ gofm/
 ├── config.go        file accanto all'eseguibile, scrivibilità, gofm.ini: lettura, creazione, valori (v1.13)
 ├── scan.go          preparazione di copia/spostamento in un solo percorso (v1.17)
 ├── bench_test.go    benchmark: ordinamento, render, fotogramma, preparazione della copia (v1.17)
+├── history.go       storico delle cartelle per pannello, Alt+←/→, luoghi spariti (v1.23)
 ├── queue.go         coda di copia/spostamento/incolla, riquadro delle operazioni (F8), uscita con conferma (v1.19)
 ├── clipboard.go     appunti di gofm (Ctrl+O, Ctrl+I, Ctrl+P) e clic destro (v1.16)
 ├── scrollbar.go     barra di scorrimento (disegno, clic e trascinamento) e selezione con Shift+movimento (v1.15)
@@ -1267,6 +1287,7 @@ Dalla v1.20 la suite gira anche su **Windows 11** (Go 1.27.3); dalla v1.21 passa
 | Tasti | Ctrl+lettera nelle due codifiche, Ctrl+H/I/M, Backspace/Tab/Invio non scambiati, AltGr escluso, Alt+lettera |
 | Selezione | `treeStats` (file regolari e byte, ricorsivo), `plural` |
 | Confronto | `onlyOnOneSide`: cartelle e `..` ignorate, maiuscole indifferenti e distinte, cartella identica senza differenze |
+| v1.23 | `TestHistoryBackForward` (cartella iniziale, a, b, c: indietro con il cursore su `two.txt` lasciato in b, fino all'inizio, avviso `no previous folder`, avanti fino in fondo, avviso `no next folder`; rilettura e stessa cartella non aggiungono voci; nuovo spostamento dopo essere tornati indietro scarta le voci in avanti; pannello destro con storico proprio); `TestHistoryMissingFolder` (b cancellata: finestra ` History ` con `It no longer exists` e `removed from the history`, pannello fermo, b tolta, Alt+← di nuovo su a); `TestHistoryArchive` (cartella interna `docs` di uno ZIP con il cursore su `y.txt`, radice dell'archivio, cartella dell'archivio con il cursore su `pack.zip`; archivio cancellato: messaggio e pannello fermo); `TestHistoryLimitAndSwap` (120 spostamenti → 100 voci; Ctrl+U porta lo storico con il pannello); `TestHistoryKeys` (albero: avviso, albero aperto; riepilogo); `TestJumpToFlatBase` (vista piatta: nome del file prima, poi percorso). Benchmark nuovi `BenchmarkJumpToFlat200k`, `BenchmarkCopySmallFiles`. Prova dal vivo in tmux: Alt+←/→ tra tre cartelle, cursore restituito, cartella cancellata segnalata e tolta. Race detector superato |
 | v1.22 | `TestFolderSortBySize` (cartelle con 10, 1000, 100 e 0 byte e due file: per nome nessuna misura; Alt+O → dimensione: 4 cartelle misurate, ordine `b,c,a,d` prima dei file, colonna `1000 B`/`0 B`; Alt+D crescente subito `d,a,c,b`; marcare e smarcare conserva il totale; Alt+O → data: totali dimenticati, colonna `<DIR>`); `TestResortKeepsCursor` (cartelle senza totali per nome con `…`, poi i totali: riordino con il cursore sullo stesso elemento e `..` in cima); `TestFolderSortBySizeArchive` (ZIP con cartelle di 10, 500 e 1 200 byte: ordine immediato all'apertura; vista piatta ed elenco delle unità non misurano); `TestFullRefresh` (Ctrl+L: avviso, cartella marcata rimisurata con il file aggiunto, nuovo file elencato, marcature e cursore conservati; con una finestra aperta solo ridisegno; dall'albero); `TestFullRefreshFromPane` (Ctrl+L dal riquadro con una copia in corso, che continua); `TestKeysV122`. Aggiornati `TestSortKeysSameOrder` e `TestSortPointersSameOrder` (per dimensione le cartelle usano il totale, −1 senza misure). Race detector superato (anche 10 ripetizioni dei test nuovi) |
 | v1.21 | `TestTreeHiddenAncestor` (Ctrl+T da `a/.hid/inner`: albero e pannello destro su `inner`, `.hid` elencata come nascosta, `.other` no, `b` sì; Ctrl+T di nuovo: i due pannelli su `inner`); `TestTreeRevealReadsBranchAgain` (ramo `a` già letto senza `.hid`: `reveal` di `inner` lo rilegge; Alt+R conserva il percorso; cartella mancante: cursore sull'antenato più vicino); `TestTreeShortNames` (solo Windows, `v121_windows_test.go`: `longName` del nome corto = nome lungo, percorso inesistente invariato, Ctrl+T da un nome corto: albero e pannello destro sul nome lungo; saltato se il volume non ha nomi corti). I tre test falliscono con l'albero della v1.20. Correzioni ai test per la CI in §11 ("CI"); `visibleTempDir` per i test che aprono l'albero. Suite completa su Windows 11 e, con `-race`, su Ubuntu 24.04 (WSL) |
 | v1.20 | `TestSortPointersSameOrder` (5 000 voci con molte chiavi uguali, nomi che differiscono solo per le maiuscole, cartelle e `..`; 3 tipi × 2 sensi: voci identiche, campo per campo, all'ordinamento stabile con `sort.SliceStable` ed `entryLess`); `TestEscapeName` (nomi senza `[`, con `[`, tag di colore, `[[`, CJK: stesso risultato di `tview.Escape`). Benchmark in `bench_test.go` (§6.41) |
@@ -1345,7 +1366,8 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - Nessuna richiesta di credenziali per le share.
 - Ordinamento per dimensione (v1.22): misura ricorsiva di tutte le cartelle dell'elenco; su alberi grandi o share lente richiede tempo e tiene occupato il disco, e le cartelle cambiano posto mentre si naviga (il cursore segue il suo elemento). Le cartelle in misura contano come le più piccole.
 - Vista piatta: limite di 200 000 file; le modifiche esterne nelle sottocartelle compaiono solo con Alt+R.
-- Eseguibili **non firmati**: alcuni antivirus (es. Defender, rilevazioni `!ml`) possono segnalarli come falsi positivi; la firma del codice non è ancora attiva.
+- Eseguibili **non firmati**: alcuni antivirus (es. Defender, rilevazioni `!ml`) possono segnalarli come falsi positivi. La 1.10 era stata segnalata da Defender; al 07/12/2026 l'utente riferisce che le versioni recenti **non vengono più segnalate**; nessuna segnalazione inviata a Microsoft e **firma del codice non richiesta** (decisione dell'utente).
+- Storico delle cartelle (v1.23): solo per la sessione, al massimo 100 voci per pannello; un luogo che non si apre (anche una share momentaneamente irraggiungibile) viene tolto dallo storico.
 - Ricostruzione completa delle righe a ogni marcatura: circa 250 ms con 200 000 voci (vista piatta) fino alla v1.19, circa 220 ms stimati dalla v1.20; rimedio possibile con una tabella "virtuale" che costruisce solo le righe visibili (non fatto).
 - **CI** (correzioni della v1.21, prima in un commit a sé, tutte nei test e negli a capo, nessuna nel programma):
   - `.gitattributes` con `* text=auto eol=lf`: Git per Windows ha `core.autocrlf=true`, quindi i cloni nuovi avevano i file in CRLF; `TestPinnedToolchain` non trovava la riga `toolchain` di `go.mod` e l'eseguibile non era riproducibile (1.20: `7b936c…` invece di `61ba09…`).
@@ -1361,18 +1383,13 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - Icone: senza un Nerd Font i glifi appaiono come quadratini e gofm non può rilevarlo: serve Alt+I. Un'icona per famiglia, non per singola estensione.
 - `go.sum` costruito con un metodo verificato ma senza accesso a `sum.golang.org` (§9.2): la prima compilazione su una macchina normale, o la CI, lo confermano.
 
-**Non verificato su Windows reale** (logica testata solo dove è portabile):
-- v1.22: Ctrl+L in Windows Terminal e nella console classica (decodifica del tasto e ridisegno completo); ordinamento per dimensione su una cartella grande e su una share (tempo delle misure, cartelle che si riposizionano mentre si naviga);
-- v1.21: albero sotto `AppData` e da un percorso con nomi corti (`C:\PROGRA~1`) in Windows Terminal (logica provata con i test su Windows 11);
-- v1.20: nessun cambiamento visibile da provare a schermo; benchmark e test eseguiti su Windows 11;
-- v1.19: avviso dello script di installazione su un PC ARM e avvio di `gofm.exe` in emulazione x64. **Verificati dall'utente su Windows il 05/11/2026**, tutti superati: riquadro delle operazioni in Windows Terminal e nella console classica (ridisegno durante la navigazione, clic sui pulsanti Pause/Cancel/Remove), pausa durante una copia grande, due copie in coda verso una share, Ctrl+W con una copia in corso;
-- v1.18: doppio clic in Windows Terminal e nella console classica (intervallo di 500 ms di tview); pausa durante `CopyFileExW` (callback bloccata) e con la copia lato server di SMB; Ctrl+R con cambio di sole maiuscole su NTFS e su share; Ctrl+R e Ctrl+U nei terminali Windows;
-- v1.17: preparazione della copia su share Windows (nessuna stat per file attesa, perché `ReadDir` su Windows fornisce già dimensioni e date: da misurare); misura limitata delle cartelle su NAS;
-- v1.16: decodifica di Ctrl+I (distinto da Tab), Ctrl+O, Ctrl+P, Ctrl+W e Shift+Canc in Windows Terminal e nella console classica; clic destro;
-- v1.15: clic e trascinamento sulla barra in Windows Terminal e nella console classica (eventi del mouse con il tasto premuto); Shift+frecce, Shift+PgUp/PgDn/Home/End nei due terminali;
-- v1.14: decodifica di Ctrl+T e Ctrl+K in Windows Terminal e nella console classica; ritardo dell'albero su share lente (la lettura di un ramo all'apertura è sincrona, come il cambio di cartella dei pannelli);
-- v1.13: rilevamento della cartella non scrivibile in `C:\Program Files` (atteso: scrittura negata perché il manifest *asInvoker* disattiva la virtualizzazione di UAC); `os.Executable` avviato da un collegamento o dal PATH; `gofm.ini` aperto e salvato con Notepad (BOM e CRLF gestiti nei test); resa delle icone a 32 e 48 px nelle viste di Esplora risorse (la cache delle icone di Windows può mostrare la vecchia icona fino al suo rinnovo);
-- v1.12: riconoscimento dei tipi di unità (`GetDriveType`, bus USB via `DeviceIoControl`); cancellazione definitiva su unità mappate e UNC; F4 con Notepad e con editor in `GOFM_EDITOR` (avvio staccato); clic sulla barra dei tasti; decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9 e Ctrl+A in Windows Terminal e nella console classica (nella console classica Ctrl+A potrebbe essere intercettato dalla selezione del testo della finestra);
+**Da verificare su Windows reale**:
+- v1.23: **Alt+←/→ in Windows Terminal**, che per impostazione predefinita li usa per spostarsi tra i riquadri divisi (*moveFocus*): con un solo riquadro il tasto potrebbe non arrivare a gofm (in quel caso: collegamenti tolti o `unbound` nelle impostazioni, vedi README); Alt+←/→ nella console classica; storico con archivi e share;
+- v1.19: avviso dello script di installazione su un PC ARM e avvio di `gofm.exe` in emulazione x64.
+
+**Verificato dall'utente su Windows** (Windows Terminal e console classica): il **07/12/2026** tutte le prove ancora aperte delle versioni 1.12–1.22 — v1.22 Ctrl+L (pannelli, albero, riquadro durante una copia, finestra aperta) e ordinamento per dimensione su una cartella grande e su una share; v1.21 Ctrl+T sotto `AppData` e da un nome corto; v1.18 doppio clic, Ctrl+R con cambio di sole maiuscole su NTFS e share, Ctrl+U, vista piatta con nomi doppi, pausa durante una copia grande verso una share; v1.17 F5/F6 verso una share con molti file già presenti (più veloce della 1.16) e Ctrl+A su un NAS; v1.16 Ctrl+I/O/P/W, Shift+Canc, clic destro; v1.15 barra di scorrimento con il mouse e Shift+frecce; v1.14 Ctrl+T, Ctrl+K, albero su un'unità di rete lenta; v1.12 tipi di unità, Canc in rete, F4, clic sulla barra dei tasti, Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9, Ctrl+A. Il **05/11/2026** il riquadro delle operazioni della v1.19. La v1.20 non ha cambiamenti visibili.
+
+**Non provati esplicitamente** (coperti in parte dalle prove sopra):
 - Alt+F1 nei vari terminali (decodifica di F1 con il modificatore Alt) e la seconda conferma di F8 con il Cestino reale;
 - l'aspetto di icona e proprietà del file in Esplora risorse; l'effetto dei metadati sulle segnalazioni degli antivirus (riducono la probabilità di un falso positivo, non la escludono);
 - Cestino (`SHFileOperationW`), elenco share (`NetShareEnum`), unità, attributi, data di creazione, `ShellExecute`;
@@ -1390,6 +1407,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 |---|---|
 | 1.0 | Doppio pannello, operazioni di base, Cestino, ZIP, ricerca, filtro, anteprima; interfaccia in italiano |
 | 1.1 | Frecce ←/→, interfaccia in inglese, anteprima ed estrazione 7z |
+| 1.23 | **Storico delle cartelle** per pannello (Alt+← / Alt+→, cursore restituito, archivi compresi, luoghi spariti segnalati e tolti); ricerca digitando in vista piatta 4 volte più veloce; buffer della copia portabile riusato (e finalmente usato) |
 | 1.22 | **Cartelle ordinate per dimensione** (misura in background di tutte le cartelle, riordino man mano, cursore sul suo elemento; per nome e per data valeva già); **Ctrl+L** aggiorna tutto e ridisegna lo schermo |
 | 1.21 | **Albero (Ctrl+T)** sotto le cartelle nascoste (cartelle nascoste sul percorso elencate, attenuate) e da percorsi con **nomi corti 8.3** (convertiti nei nomi lunghi); **CI** di nuovo verde: a capo LF con `.gitattributes` (build riproducibile anche da un clone su Windows), test indipendenti dalla cartella temporanea e senza data race |
 | 1.20 | **Prestazioni**: ordinamento per indici con permutazione sul posto (200 000 voci per nome 145 → 62 ms, per dimensione 126 → 47 ms, stesso ordine, nessuna memoria in più); testo delle righe di pannelli e albero senza l'espressione regolare di `tview.Escape` per i nomi senza `[` (render di 20 000 righe 27 → 22 ms); misure su Windows |
@@ -1416,7 +1434,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 
 ## 13. Prompt per rigenerare il programma
 
-Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.22. Le stringhe dell'interfaccia sono indicate testualmente.
+Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.23. Le stringhe dell'interfaccia sono indicate testualmente.
 
 ````text
 Crea "gofm", un file manager a doppio pannello per il terminale di Windows, in Go (go.mod:
@@ -1427,10 +1445,10 @@ golang.org/x/text (charmap CP437/850/852/858/866 e Windows1252, unicode UTF-16),
 github.com/rivo/uniseg e github.com/bodgit/sevenzip v1.6 (7z in sola lettura).
 Interfaccia interamente in INGLESE. Deve compilare e girare anche su Linux per i test
 (file sys_windows.go e sys_other.go con build tag). Scrivi test unitari per tutta la
-logica portabile. Versione "1.22".
+logica portabile. Versione "1.23".
 
 AVVIO: gofm [left_folder] [right_folder]; -h/--help//? stampa
-"gofm 1.22 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
+"gofm 1.23 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
 Un argomento \\server apre l'elenco share.
 MEMORIA (state.go): stato JSON {version:1, left, right, active "left"|"right", driveDirs
 {lettera: cartella}, basicIcons bool omitempty, colorScheme "dark"|"light" omitempty} in state.json NELLA CARTELLA DELL'ESEGUIBILE
@@ -1553,6 +1571,19 @@ una funzione che costruisce l'evento del tasto (tcell.NewEventKey); MouseHandler
 sinistro su una voce -> FM.keys(evento), senza spostare il focus; Shift+X non è cliccabile.
 
 TASTI (cattura a livello di Application, solo quando la pagina in primo piano è "main"):
+- Alt+← / Alt+→ (KeyLeft/KeyRight con ModAlt, senza Ctrl): STORICO DELLE CARTELLE del
+  pannello attivo (history.go). Ogni pannello ha hist []histLoc{dir, arch, inner, sel},
+  histPos, histNav; alla fine di ogni load riuscito noteLocation(prevSel) (prevSel = nome
+  sotto il cursore nell'elenco di prima): stesso luogo della voce corrente (samePath, o
+  archivio+cartella interna) -> niente; altrimenti sel della voce lasciata = prevSel, voci in
+  avanti scartate, nuovo luogo in fondo, massimo 100 voci. goHistory(±1): agli estremi avviso
+  "History: no previous folder" / "History: no next folder"; altrimenti sel della voce
+  corrente = nome sotto il cursore, histNav = true, openLoc (tryChdir(dir, sel); per un
+  archivio: stat, openArchive, cartella interna esistente, tryChdir alla cartella che lo
+  contiene, archivio aperto su inner con il cursore su sel), histNav = false. Errore: voce
+  tolta, pannello fermo, finestra " History " "It no longer exists:" (os.ErrNotExist) o "It
+  cannot be opened:" + luogo + errore + "It has been removed from the history.". Solo per la
+  sessione. Nell'albero: avviso dell'albero. Nel riepilogo: "Alt+← / Alt+→".
 - Ctrl+→ SOLO nel pannello sinistro / Ctrl+← SOLO nel pannello destro (KeyRight/KeyLeft con
   ModCtrl, controllati prima di Ctrl+lettera): l'altro pannello va nello stesso luogo, con il
   cursore sull'elemento omonimo se esiste; se il pannello è dentro un archivio, l'altro apre
@@ -1660,7 +1691,11 @@ sempre. Il risultato fa ridisegnare la riga e il totale sul bordo.
   se cambia il numero di voci o di marcature, non a ogni fotogramma; misura delle cartelle
   selezionate con al massimo 3 percorsi insieme (semaforo, liberato prima di avvisare
   l'interfaccia) e un solo ridisegno per un gruppo di risultati. bench_test.go con i
-  benchmark di ordinamento, render, fotogramma e preparazione della copia. (v1.20) sortEntries
+  benchmark di ordinamento, render, fotogramma e preparazione della copia (v1.23 anche ricerca
+  digitando in vista piatta e copia di file piccoli). (v1.23) jumpTo in vista piatta: base =
+  filepath.Base del nome minuscolo già calcolato; copyFileGo: buffer da 1 MB da sync.Pool e
+  destinazione avvolta in un tipo che nasconde ReadFrom (altrimenti io.CopyBuffer ignora il
+  buffer); entryStyle, iconFor, iconColor ed entryKind ricevono *entry. (v1.20) sortEntries
   ordina un []int32 di indici con slices.SortStableFunc ed entryCmp, poi mette le voci al loro
   posto sul posto seguendo i cicli della permutazione (nessuno spostamento di voci intere
   durante l'ordinamento, nessuna seconda copia dell'elenco); il testo delle righe di pannelli

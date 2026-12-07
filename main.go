@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.22"
+const version = "1.23"
 
 type FM struct {
 	app     *tview.Application
@@ -442,6 +442,17 @@ func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 	}
 	if fm.tree != nil && p == fm.left {
 		return fm.treeKeys(ev) // the tree has the focus (Ctrl+T)
+	}
+
+	// Alt+Left / Alt+Right: back and forward in the panel's folder history (v1.23).
+	if ev.Modifiers()&tcell.ModAlt != 0 && ev.Modifiers()&tcell.ModCtrl == 0 && (ev.Key() == tcell.KeyLeft || ev.Key() == tcell.KeyRight) {
+		fm.resetQuickSearch()
+		if ev.Key() == tcell.KeyLeft {
+			p.goHistory(-1)
+		} else {
+			p.goHistory(1)
+		}
+		return nil
 	}
 
 	// Ctrl+Right in the left panel / Ctrl+Left in the right panel: show this location

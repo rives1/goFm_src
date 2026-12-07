@@ -116,6 +116,7 @@ uses a function key, **Alt+letter**, **Ctrl+letter**, or **Shift+letter** (drive
 | Alt+L | go to a path: `C:\x`, `%USERPROFILE%`, `~`, `\\server` (share list), `\\server\share\dir` |
 | Alt+V | drive list: local, network, removable (USB) and CD/DVD drives each have their own icon and label |
 | Alt+E | show the same location in the other panel (either direction) |
+| Alt+← / Alt+→ | **back / forward** in the folders the panel has shown (see *Folder history*) |
 | Alt+O | sort by name → size → date (names start A→Z, sizes and dates largest/newest first); folders stay before files and follow the same order — by size every folder is measured in the background (see *Sorting folders by size*) |
 | Alt+D | reverse the sort direction; the title shows e.g. `sort: name ↑` (↑ ascending, ↓ descending) |
 | Alt+H | show/hide hidden and system files (and administrative shares such as `C$`) |
@@ -265,7 +266,7 @@ The 2-second tolerance covers FAT/exFAT drives and many NAS, which store times w
 
 Marked folders are measured at most three at a time, so marking hundreds of folders on a NAS or a spinning disk does not start hundreds of competing scans.
 
-**Large listings (since 1.20).** Sorting a folder or a flat view is more than twice as fast (200 000 names in about 60 ms), and redrawing the rows after a mark or a refresh is about 20% faster.
+**Large listings (since 1.20).** Sorting a folder or a flat view is more than twice as fast (200 000 names in about 60 ms), and redrawing the rows after a mark or a refresh is about 20% faster. Since 1.23 the quick search in a flat view of 200 000 files takes about 7 ms per letter (31 ms before).
 
 ## Progress
 
@@ -287,6 +288,14 @@ Compress, extract (also F5 inside an archive), delete and the other operations a
 ## Scroll bar
 
 When a list is longer than its panel (or the tree), a **scroll bar** appears on the right border: the thumb's length is the visible part of the list, its position the place of the visible rows. **Click** on the right border, or **drag** along it, to jump to that point of the list.
+
+## Folder history
+
+Each panel remembers the folders it has shown, in order, like a web browser: **Alt+←** goes back to the previous one, **Alt+→** forward again, and the cursor returns to the item it was on. Going somewhere new after going back drops the folders ahead, as in a browser. Drive and share lists and folders inside archives are part of the history (the archive is opened again). Re-reading a folder, the flat view and the filter do not add entries.
+
+If a folder of the history no longer exists or cannot be opened (e.g. a share that does not answer), gofm says so, removes it from the history and the panel stays where it is; Alt+← again goes to the one before. The history lasts for the session (at most 100 folders per panel), each panel has its own, and Ctrl+U swaps them with the panels. In the tree Alt+←/→ do nothing.
+
+**Windows Terminal** uses Alt+arrows to move between split panes (*moveFocus*). If gofm does not receive Alt+←/→, remove the two bindings in Windows Terminal's settings (*Actions*: "Move focus left/right"), or set them to `unbound` in `settings.json`.
 
 ## Sorting folders by size
 

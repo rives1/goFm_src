@@ -27,6 +27,7 @@ var helpSections = []helpSection{
 		{"Ctrl+→", "(left panel) same location in the right panel"},
 		{"Ctrl+←", "(right panel) same location in the left panel"},
 		{"Alt+E", "same location in the other panel"},
+		{"Alt+← / Alt+→", "back / forward in the folders visited by the panel"},
 		{"Alt+L", `go to a path: C:\x, %USERPROFILE%, ~, \\server\share`},
 		{"Alt+V", "drive list"},
 		{"Shift+letter", "go to that drive (last folder used there)"},

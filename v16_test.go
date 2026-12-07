@@ -72,14 +72,14 @@ func TestFileColoursNeverLookMarked(t *testing.T) {
 			}
 		}
 		for _, e := range []entry{{name: "x.pdf"}, {name: "x.zip"}, {name: "dir", isDir: true}, {name: ".h", hidden: true}, {name: "plain"}} {
-			if c, _ := entryStyle(e, false); c == colMarked {
+			if c, _ := entryStyle(&e, false); c == colMarked {
 				t.Errorf("%s unmarked uses the mark colour", e.name)
 			}
-			if c, _ := entryStyle(e, true); c != colMarked {
+			if c, _ := entryStyle(&e, true); c != colMarked {
 				t.Errorf("%s marked does not use the mark colour", e.name)
 			}
 		}
-		if c, _ := entryStyle(entry{name: "REPORT.PDF"}, false); c != fileTypes[family("x.pdf")].color {
+		if c, _ := entryStyle(&entry{name: "REPORT.PDF"}, false); c != fileTypes[family("x.pdf")].color {
 			t.Error("extension match must ignore case")
 		}
 	})

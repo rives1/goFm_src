@@ -75,8 +75,8 @@ func TestDriveKinds(t *testing.T) {
 	labels := map[string]bool{}
 	for d, k := range want {
 		e := entry{name: `X:\`, isDir: true, isDrive: true, drive: d}
-		if entryKind(e) != k {
-			t.Errorf("drive %d: kind %d, want %d", d, entryKind(e), k)
+		if entryKind(&e) != k {
+			t.Errorf("drive %d: kind %d, want %d", d, entryKind(&e), k)
 		}
 		if l := d.label(); uniseg.StringWidth(l) > sizeColW || labels[l] {
 			t.Errorf("label %q too long or repeated", l)

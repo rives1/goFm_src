@@ -132,6 +132,12 @@ type Panel struct {
 	renderQueued bool // a render is already queued (renderSoon)
 	resortQueued bool // a sort is already queued (resortSoon, v1.22)
 
+	// Folder history (v1.23, history.go): locations visited, current position, and
+	// whether the move in progress comes from Alt+←/→.
+	hist    []histLoc
+	histPos int
+	histNav bool
+
 	tot panelTotals // totals shown at every frame, computed once per change (v1.17)
 }
 
@@ -246,6 +252,10 @@ func (p *Panel) locKey() string {
 func (p *Panel) load(selectName string) error {
 	start := time.Now()
 	defer func() { p.lastLoad = time.Since(start) }()
+	prevSel := "" // item under the cursor in the listing shown so far (history, v1.23)
+	if e := p.current(); e != nil && !e.isUp {
+		prevSel = e.name
+	}
 	var list []entry
 	switch {
 	case p.arch != nil:
@@ -342,6 +352,7 @@ func (p *Panel) load(selectName string) error {
 	p.table.Select(0, 0)
 	p.table.ScrollToBeginning()
 	p.table.Select(row, 0)
+	p.noteLocation(prevSel)
 	return nil
 }
 
@@ -477,7 +488,7 @@ func (p *Panel) styleCursorIcon() {
 	if row < 0 || row >= len(p.entries) || row >= p.table.GetRowCount() {
 		return
 	}
-	st := tcell.StyleDefault.Background(colCursorOffBg).Foreground(iconColor(p.entries[row]))
+	st := tcell.StyleDefault.Background(colCursorOffBg).Foreground(iconColor(&p.entries[row]))
 	if p.fm != nil && p.fm.active == p {
 		st = tcell.StyleDefault.Background(colCursorBg).Foreground(colCursorFg)
 	}
@@ -498,8 +509,8 @@ func (p *Panel) render() {
 	basic := p.fm != nil && p.fm.basicIcons
 	now := time.Now()
 	for i := range p.entries {
-		p.entries[i].family() // computed once per entry, then kept (v1.17)
-		e := p.entries[i]
+		e := &p.entries[i] // by pointer, not a copy of the entry per row (v1.23)
+		e.family()         // computed once per entry, then kept (v1.17)
 		color, attr := entryStyle(e, p.marked[e.name])
 		mark := " "
 		if p.marked[e.name] {
@@ -902,7 +913,9 @@ func (p *Panel) jumpTo(prefix string) bool {
 			n := e.lower()
 			base := n
 			if p.flat {
-				base = strings.ToLower(filepath.Base(e.name)) // flat view: match the file name, not the folder
+				// Flat view: match the file name, not the folder. The base of the
+				// lower-case name is a part of it: no new string per entry and key (v1.23).
+				base = filepath.Base(n)
 			}
 			if (pass == 0 && strings.HasPrefix(base, q)) || (pass == 1 && strings.Contains(n, q)) {
 				p.table.Select(i, 0)

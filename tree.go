@@ -306,7 +306,7 @@ func (t *treeView) render() {
 	t.quiet = true
 	tb.Clear()
 	for i, n := range t.rows {
-		e := entry{name: n.name, isDir: true, hidden: n.hidden, isLink: n.isLink}
+		e := &entry{name: n.name, isDir: true, hidden: n.hidden, isLink: n.isLink}
 		color, attr := entryStyle(e, false)
 		name := n.name
 		if n.isLink {
@@ -553,6 +553,10 @@ func (fm *FM) treeKeys(ev *tcell.EventKey) *tcell.EventKey {
 		default:
 			fm.notice = treeOnlyNotice
 		}
+		return nil
+	}
+	if ev.Modifiers()&tcell.ModAlt != 0 && (ev.Key() == tcell.KeyLeft || ev.Key() == tcell.KeyRight) {
+		fm.notice = treeOnlyNotice // the folder history is for the panels (v1.23)
 		return nil
 	}
 	if r, ok := altLetter(ev); ok {

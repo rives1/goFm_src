@@ -70,7 +70,7 @@ func TestEntryKind(t *testing.T) {
 		{entry{name: "data.unknownext"}, kindFile},
 	}
 	for _, c := range cases {
-		if got := entryKind(c.e); got != c.want {
+		if got := entryKind(&c.e); got != c.want {
 			t.Errorf("%q: kind %d, want %d", c.e.name, got, c.want)
 		}
 	}
@@ -82,16 +82,16 @@ func TestIconColour(t *testing.T) {
 	forEachScheme(t, func(t *testing.T) {
 		for _, ft := range fileTypes {
 			e := entry{name: "x" + strings.Fields(ft.exts)[0]}
-			if iconColor(e) != ft.color {
+			if iconColor(&e) != ft.color {
 				t.Errorf("%s: icon colour is not the family colour", e.name)
 			}
 		}
 		for _, e := range []entry{{name: "x.pdf"}, {name: "d", isDir: true}, {name: "plain"}, {name: ".h", hidden: true}} {
-			if iconColor(e) == colMarked {
+			if iconColor(&e) == colMarked {
 				t.Errorf("%s: icon uses the mark colour", e.name)
 			}
 		}
-		if iconColor(entry{name: "x.exe", hidden: true}) != colDim {
+		if iconColor(&entry{name: "x.exe", hidden: true}) != colDim {
 			t.Error("hidden items: icon not dimmed")
 		}
 	})

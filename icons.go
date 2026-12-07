@@ -77,7 +77,7 @@ var basicIcons = [numKinds]rune{
 }
 
 // entryKind classifies a row.
-func entryKind(e entry) iconKind {
+func entryKind(e *entry) iconKind {
 	switch {
 	case e.isUp:
 		return kindUp
@@ -102,7 +102,7 @@ func entryKind(e entry) iconKind {
 	return kindFile
 }
 
-func iconFor(e entry, basic bool) rune {
+func iconFor(e *entry, basic bool) rune {
 	if basic {
 		return basicIcons[entryKind(e)]
 	}
@@ -111,7 +111,7 @@ func iconFor(e entry, basic bool) rune {
 
 // iconColor is the family colour, never the mark colour. Hidden items are dimmed
 // like their name.
-func iconColor(e entry) tcell.Color {
+func iconColor(e *entry) tcell.Color {
 	switch {
 	case e.hidden:
 		return colDim

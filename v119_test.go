@@ -19,10 +19,10 @@ func TestColoursSwapped(t *testing.T) {
 	}
 	forEachScheme(t, func(t *testing.T) {
 		w := want[schemes[curScheme].name]
-		if c, _ := entryStyle(entry{name: "film.mp4"}, false); c != rgb(w[0]) {
+		if c, _ := entryStyle(&entry{name: "film.mp4"}, false); c != rgb(w[0]) {
 			t.Errorf("media: %06X, want %06X", c.Hex(), w[0])
 		}
-		if c, _ := entryStyle(entry{name: "setup.exe"}, false); c != rgb(w[1]) {
+		if c, _ := entryStyle(&entry{name: "setup.exe"}, false); c != rgb(w[1]) {
 			t.Errorf("programs: %06X, want %06X", c.Hex(), w[1])
 		}
 	})
