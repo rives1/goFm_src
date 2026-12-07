@@ -107,9 +107,7 @@ func (fm *FM) toggleTree() {
 	t.quiet = true
 	t.reveal(dir)
 	t.quiet = false
-	fm.panelsBox.Clear().
-		AddItem(t.table, 0, 1, true).
-		AddItem(fm.right.table, 0, 1, false)
+	fm.fillPanels(t.table, fm.right.table)
 	r := fm.right
 	if !(r.onDisk() && !r.flat && samePath(r.dir, dir)) {
 		r.chdir(dir, "")
@@ -125,9 +123,7 @@ func (fm *FM) closeTree() {
 	t.cancelPending()
 	sel := t.selectedPath()
 	fm.tree = nil
-	fm.panelsBox.Clear().
-		AddItem(fm.left.table, 0, 1, true).
-		AddItem(fm.right.table, 0, 1, false)
+	fm.fillPanels(fm.left.table, fm.right.table)
 	if sel != "" {
 		fm.left.chdir(sel, "")
 		if r := fm.right; !(r.onDisk() && !r.flat && samePath(r.dir, sel)) {

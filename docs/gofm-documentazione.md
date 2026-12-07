@@ -1,6 +1,6 @@
 # gofm — Documentazione di progetto e specifiche
 
-**Versione documentata:** 1.26 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
+**Versione documentata:** 1.27 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
 **Linguaggio:** Go (minimo 1.24; release compilate con **Go 1.27.3**) · **Piattaforma bersaglio:** Windows 64 bit x64 (su ARM tramite l'emulazione x64 di Windows 11; build ARM64 fino alla v1.18) · **Interfaccia:** inglese
 
 ---
@@ -81,7 +81,7 @@ Avvio:
 gofm.exe                        :: entrambi i pannelli nella cartella corrente
 gofm.exe C:\Progetti D:\Backup  :: pannello sinistro e destro
 gofm.exe \\nas                  :: un pannello sull'elenco delle share di \\nas
-gofm.exe -h | --help | /?       :: stampa "gofm 1.26 — usage: gofm [left_folder] [right_folder]"
+gofm.exe -h | --help | /?       :: stampa "gofm 1.27 — usage: gofm [left_folder] [right_folder]"
 ```
 
 Un argomento non valido (inesistente o non cartella) viene sostituito dalla cartella corrente.
@@ -117,6 +117,8 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Cancellazione sulle unità di rete (v1.12) | Percorsi UNC e unità mappate: **cancellazione definitiva** (`removeTree`), con conferma esplicita (`PERMANENTLY`; pulsante predefinito `Cancel` nella v1.12, `Delete` dalla v1.13, impostabile); unità locali: Cestino | Richiesta dell'utente (v1.12). Le cartelle di rete non hanno Cestino: Windows le cancellerebbe comunque in modo definitivo, ma con un proprio avviso dopo la conferma di gofm; ora la conferma di gofm dice la verità prima. |
 | Programma portatile (v1.13) | `gofm.ini` e `state.json` **nella cartella dell'eseguibile** (`os.Executable` + `EvalSymlinks`), non più in `%APPDATA%\gofm`. Se la cartella **non è scrivibile** non si salva nulla (né stato né impostazioni): i file già presenti si leggono, nessuno viene creato o aggiornato, avviso all'avvio. Nessuna migrazione dal vecchio `state.json`. `GOFM_STATE` e `GOFM_CONFIG` sostituiscono i due percorsi | Richiesta dell'utente (v1.13), con le scelte sul ripiego e sulla migrazione. La scrivibilità si verifica **creando un file di prova**: su Windows i permessi (ACL) non si vedono nei bit del file, e con il manifest *asInvoker* la virtualizzazione di UAC è disattivata, quindi una scrittura in `C:\Program Files` fallisce davvero invece di finire nel VirtualStore. Il profilo di Windows Terminal resta nella cartella `Fragments`: Windows Terminal lo legge solo lì. Interpretazione da confermare: un `gofm.ini` messo a mano in una cartella di sola lettura viene letto. |
 | File di impostazioni `gofm.ini` (v1.13) | Testo `chiave = valore`, commenti `#`/`;`, sezioni ignorate, chiavi e valori senza maiuscole, virgolette facoltative; **creato commentato** se manca (righe CRLF, molti commenti per ogni parametro), **mai riscritto** da gofm; separato da `state.json`. Chiavi: `editor`, `colorScheme`, `icons`, `showHidden`, `sortBy`, `deleteDefault`, `networkDelete`, `networkDeleteDefault`. Letto all'avvio e con **Alt+R**, che applica **solo i valori cambiati nel file**. `GOFM_EDITOR` prevale su `editor` | Scelte dell'utente (v1.13). Formato INI perché ammette commenti ed è facile da modificare in Notepad (JSON non ha commenti); nessuna libreria aggiuntiva. File separato da `state.json` perché gofm scrive lo stato a ogni cambio di cartella e cancellerebbe i commenti dell'utente. Con Alt+R si applica solo ciò che è cambiato nel file, altrimenti un semplice aggiornamento annullerebbe Alt+H, Alt+O, Ctrl+F9 o Alt+I. `colorScheme` e `icons` non impostati = ultima scelta salvata in `state.json`; impostati = valgono a ogni avvio. Valori sbagliati e chiavi sconosciute: avviso nella barra di stato con il numero di riga, le altre righe valgono. |
+| Clic sul percorso (v1.27) | Un clic su una cartella del percorso nel bordo superiore porta il pannello lì, con il cursore sulla cartella da cui si viene; anche dentro gli archivi (cartelle interne, radice dell'archivio, cartelle sopra). Cartella corrente e parte tra parentesi: nulla. Clic su `…` di un percorso tagliato: **Go to (Alt+L)** con il percorso completo | Richiesta dell'utente (v1.27); comportamento su `…` scelto dall'utente fra Go to, salire di un livello oltre la parte visibile, nulla. Il separatore che segue una cartella appartiene a quella cartella. |
+| Separatore mobile (v1.27) | Il bordo fra i pannelli si **trascina con il mouse**; **doppio clic** = metà e metà; larghezza **solo per la sessione**, tenuta come proporzione (segue la finestra); minimo 34 colonne per lato; vale anche con l'albero e dopo Ctrl+U. Maniglia: bordo sinistro del pannello destro, e bordo destro del pannello sinistro solo se quel pannello non mostra la barra di scorrimento | Richiesta dell'utente (v1.27); solo mouse (nessun tasto), solo sessione e doppio clic scelti dall'utente. 34 colonne = bordi + marca e icona + nome di 6 celle + dimensione + data: sotto, le colonne venivano tagliate (visto nella prova dal vivo). Il bordo destro del pannello sinistro è anche la barra di scorrimento (v1.15): lì vince la barra. |
 | Archivi grandi (v1.26) | Totali delle cartelle di un archivio calcolati **una volta**, in una passata, alla prima richiesta (`archView.folderTotal`); indice dei nomi (`archView.find`); filtro dell'estrazione della selezione con un insieme (`selectionPicker`); cartelle create una volta durante l'estrazione; Alt+U legge l'archivio una volta per destinazione e cartelle esistenti (`archiveRoots`). Apertura e navigazione **non toccate** | Punto D della valutazione dell'11/11/2026, scelto dall'utente per la 1.26. Le misure su uno ZIP di 200 000 file hanno mostrato che il costo era nella misura delle cartelle (ordinamento per dimensione della radice: ~1,2 s, quadratico) e nel filtro della selezione (~290 ms), non nell'apertura (~80 ms, quasi tutto nella libreria `archive/zip`) né nella navigazione (~3 ms per cartella, nessuna allocazione: i nomi sono già puliti). |
 | Letture in parallelo (v1.25) | **Ricerca di un testo**: visita delle cartelle in sequenza, lettura dei file candidati da **4** goroutine, risultati rimessi nell'ordine della visita (stessi risultati di prima, anche con il limite di 2000). **Vista piatta e preparazione delle copie**: fino a **8** cartelle lette insieme (`fanout`), parti riunite nell'ordine di una visita per nome (stessi elenchi e stessi conflitti, nello stesso ordine). **Albero**: → su un ramo mai letto lo legge in background (`…` intanto) | Punti B, C, E della valutazione dell'11/11/2026, scelti dall'utente per la 1.25. 4 lettori come la copia dei file piccoli (v1.17); 8 lettori di cartelle come i thread predefiniti di robocopy: su una share ogni elenco è un giro di rete. L'ordine identico rende i risultati indipendenti da quale lettura finisce prima. Su un disco meccanico le letture parallele possono non convenire (non misurato). |
 | Tabella virtuale (v1.24) | La tabella di un pannello legge le celle da `panelContent` (`tview.TableContent`), che le costruisce **solo per le righe che tview disegna** e le tiene in una cache svuotata a ogni `render`; `render` registra solo l'impaginazione | Ottimizzazione A della valutazione dell'11/11/2026, scelta dall'utente per la 1.24. Fino alla 1.23 ogni `render` ricostruiva 5 celle per ogni voce: con 200 000 voci circa 400 ms e 357 MB allocati a ogni marcatura; ora circa 8 ms e 0,2 MB. Nessun cambiamento visibile. |
@@ -438,7 +440,7 @@ A ogni cambio di cartella riuscito su un percorso con lettera di unità, `lastDi
 | Alt+R | aggiorna entrambi i pannelli, rimisura le cartelle selezionate e **rilegge `gofm.ini`** (v1.13, §6.33; l'aggiornamento dei pannelli è comunque automatico, §6.22) |
 | Ctrl+L | **aggiorna tutto e ridisegna lo schermo** (§6.42, v1.22): come Alt+R più spazio libero e ridisegno completo; funziona anche dall'albero e dal riquadro delle operazioni; con una finestra aperta ridisegna soltanto |
 | Alt+I | icone: glifi Nerd Font ↔ simboli semplici (§3.9); la scelta è ricordata |
-| Mouse | clic per selezionare e attivare un pannello; **doppio clic = Invio** (v1.18); clic su una voce della barra dei tasti = quel tasto (§3.3) |
+| Mouse | clic per selezionare e attivare un pannello; **doppio clic = Invio** (v1.18); clic su una voce della barra dei tasti = quel tasto (§3.3); **clic su una cartella del percorso** nel bordo superiore = andare lì, su `…` = Go to; **trascinamento del separatore** fra i pannelli, doppio clic = metà e metà (§6.47, v1.27) |
 
 ### 5.2 Selezione
 
@@ -1077,6 +1079,19 @@ Misurato prima di intervenire (Linux, ZIP di 200 000 file vuoti in 200 cartelle 
 | Apertura | ~80 ms | ~80 ms (invariata) |
 | Passo di navigazione | ~3 ms | ~3 ms (invariato) |
 
+### 6.47 Clic sul percorso e separatore mobile (v1.27)
+
+**Clic sul percorso** (`title.go`).
+- `updateTitle` conserva il titolo come mostrato, senza gli spazi intorno (`titleShown`), e quante rune del luogo sono state sostituite da `…` a sinistra (`titleCut`). tview scrive il titolo da `x + 1` del bordo e il titolo comincia con uno spazio: la colonna `x` del clic corrisponde alla colonna `x − (bx + 2)` del titolo, tradotta in runa con le larghezze dei caratteri (`uniseg`, due colonne per i caratteri larghi).
+- `panelView.MouseHandler`, prima delle altre regole e dopo la barra di scorrimento: un `MouseLeftClick` sulla riga del bordo superiore dà il focus al pannello (che diventa attivo) e chiama `titleClick`. Con il percorso tagliato la runa 0 è `…`: **Go to** (`gotoDialog`, che propone la cartella del pannello); le altre si spostano di `titleCut − 1`.
+- `diskParts(percorso)` divide un percorso su disco nelle sue cartelle (runa iniziale e finale, cartella di destinazione, nome su cui mettere il cursore = cartella successiva del percorso): `C:\` per l'unità, `\\server` (elenco share) per un percorso UNC, `/` su Unix; il separatore dopo un nome appartiene a quel nome. `titleParts` toglie l'ultima parte (la cartella corrente, che non fa nulla); niente parti per elenco unità ed elenco share. Dentro un archivio: le cartelle sopra l'archivio (portano fuori, la cartella dell'archivio con il cursore sull'archivio), l'archivio (la sua radice, cursore sulla prima cartella interna del percorso) e le cartelle interne (`inner`).
+- `openPart`: `chdir(cartella, nome)` (esce da archivio e vista piatta) oppure, dentro l'archivio, `inner` + `load(nome)`. Un clic oltre il luogo (`[sort: …]`, filtro, vista piatta) non fa nulla.
+
+**Separatore mobile** (`split.go`).
+- `fm.panelsBox` è un `splitFlex` (un `tview.Flex` con il proprio `MouseHandler`); `fillPanels(sinistra, destra)` (avvio, Ctrl+U, apertura e chiusura dell'albero) mette i due lati con le proporzioni `split` e `1000 − split` (millesimi; `splitHalf` = 500 all'avvio, non salvato).
+- `onDivider(x, y)`: colonna del bordo sinistro del lato destro, oppure colonna del bordo destro del lato sinistro se quel lato non mostra la barra di scorrimento (`hasScrollbar`, con `scrollThumb`), nelle righe dei pannelli.
+- `MouseLeftDown` sulla maniglia: inizio del trascinamento, il `splitFlex` si prende il mouse (secondo valore restituito) finché il tasto non viene rilasciato; `MouseMove`: `dragTo(x)` porta l'inizio del lato destro alla colonna `x`, con almeno `splitMinWidth` = 34 colonne per lato (2 bordi + 4 marca e icona + 6 nome + 9 dimensione + 11 data + 2), e imposta `split` arrotondando per eccesso, perché tview dà al lato sinistro `⌊larghezza × split / 1000⌋` colonne; `MouseLeftUp`: fine. `MouseLeftDoubleClick` sulla maniglia: `split` = 500. Un clic semplice sulla maniglia non arriva ai pannelli.
+
 ---
 
 ## 7. Architettura del codice
@@ -1093,6 +1108,8 @@ gofm/
 ├── config.go        file accanto all'eseguibile, scrivibilità, gofm.ini: lettura, creazione, valori (v1.13)
 ├── scan.go          preparazione di copia/spostamento in un solo percorso (v1.17); cartelle lette in parallelo con fanout (v1.25)
 ├── bench_test.go    benchmark: ordinamento, render, fotogramma, preparazione della copia (v1.17)
+├── title.go         clic sul percorso nel bordo superiore dei pannelli (v1.27)
+├── split.go         separatore mobile tra i pannelli (v1.27)
 ├── vtable.go        tabella virtuale dei pannelli: celle costruite solo per le righe disegnate (v1.24)
 ├── history.go       storico delle cartelle per pannello, Alt+←/→, luoghi spariti (v1.23)
 ├── queue.go         coda di copia/spostamento/incolla, riquadro delle operazioni (F8), uscita con conferma (v1.19)
@@ -1349,6 +1366,7 @@ Dalla v1.20 la suite gira anche su **Windows 11** (Go 1.27.3); dalla v1.21 passa
 | Tasti | Ctrl+lettera nelle due codifiche, Ctrl+H/I/M, Backspace/Tab/Invio non scambiati, AltGr escluso, Alt+lettera |
 | Selezione | `treeStats` (file regolari e byte, ricorsivo), `plural` |
 | Confronto | `onlyOnOneSide`: cartelle e `..` ignorate, maiuscole indifferenti e distinte, cartella identica senza differenze |
+| v1.27 | `TestDiskParts` (Unix: `/`, `/home`, …, con le rune di ogni parte e il nome per il cursore; Windows: unità, `C:\`, UNC con `\\srv` per l'elenco share); `TestTitleClick` (cartella corrente e parentesi: nulla; clic su una cartella sopra: pannello lì con il cursore sulla cartella successiva; pannello destro non attivo; percorso tagliato: `…` apre Go to con la cartella, le cartelle visibili funzionano); `TestTitleClickArchive` (cartella interna, radice dell'archivio, cartella che lo contiene, con i cursori giusti); `TestSplitDrag` (50/50, trascinamento a 40 colonne, finestra raddoppiata → 80, minimo di 34 colonne a sinistra e a destra, Ctrl+U conserva la larghezza, doppio clic → 60); `TestSplitHandleAndScrollbar` (maniglia sui due bordi senza barra di scorrimento; con la barra solo il bordo del pannello destro). Prova dal vivo in tmux con sequenze del mouse SGR: clic su `alfa` del percorso, clic su `…` (Go to con il percorso), trascinamento del separatore e doppio clic; vista la troncatura delle colonne sotto 34 colonne e corretto il minimo. Race detector superato |
 | v1.26 | `TestArchFolderTotals` (3 000 voci casuali con `\`, `/` iniziale, cartelle esplicite e doppioni: ogni cartella, e una mancante, uguale alla scansione per prefisso); `TestArchFind` (uguale a `findArchEntry`, primo dei doppioni, nomi mancanti e vuoto); `TestSelectionPicker` (uguale al ciclo di prima per tre selezioni, nomi con prefisso comune, annidati, vuoto); `TestArchiveRootsAndExtract` (radice unica e cartelle di primo livello come prima; estrazione di due cartelle e un file marcati: tutti i file scritti, nessuna cartella non marcata). Benchmark nuovi `BenchmarkArchOpen200k`, `BenchmarkArchNavigate200k`, `BenchmarkArchSizeSort200k`, `BenchmarkExtractPick200k`. Prova dal vivo in tmux: ZIP di 60 000 file, → e Alt+O (cartelle per dimensione), F3 su una cartella. Race detector superato |
 | v1.25 | `TestSearchParallelSameResult` (albero casuale di 40 cartelle e 600 file, nascosti e testo in un file su tre: 6 ricerche — testo, testo con nascosti, nome+testo con limite 7, solo nome, limite 1, cartelle — uguali a una ricerca sequenziale di riferimento, nello stesso ordine); `TestFlatScanParallelSameResult` (60 cartelle e 800 file, con e senza nascosti, uguale a `WalkDir`; limite a 50 rispettato); `TestScanParallelSameResult` (50 cartelle, 700 file, metà già presenti: conflitti nello stesso ordine di una visita, totale, albero completo per il motore); `TestTreeBackgroundRead` (interfaccia in esecuzione: → su un ramo mai letto → `loading` e `…` subito, secondo → ignorato, poi ramo aperto con il cursore fermo); `TestLowerIntoAndChunks` (`lowerInto` uguale a `bytes.ToLower` anche con testo non ASCII e byte non validi; testo spezzato fra due blocchi trovato con i buffer riusati, nessuna corrispondenza falsa). Benchmark nuovi `BenchmarkFlatScan10k`, `BenchmarkSearchContent10k`. Prova dal vivo in tmux: Alt+F7 con un testo (13 risultati in ordine), Ctrl+B su 1 200 file, Ctrl+T e →. Race detector superato, anche con 10 ripetizioni dei test nuovi |
 | v1.24 | `TestVirtualTable` (50 000 voci: dopo un fotogramma di 30 righe al massimo 40 righe costruite; numero di righe; marcatura visibile dopo `render`; cache limitata scorrendo tutto l'elenco; celle fuori intervallo; nome troncato alla larghezza); i test esistenti che leggono le celle (colori, icone, colonna delle dimensioni, cursore dell'icona) passano invariati, tolta solo la chiamata a `styleCursorIcon`. Benchmark nuovo `BenchmarkMarkAndDraw200k`. Prova dal vivo in tmux con 3 000 file: Ins, End, Ctrl+A, PgUp. Race detector superato |
@@ -1450,6 +1468,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - `go.sum` costruito con un metodo verificato ma senza accesso a `sum.golang.org` (§9.2): la prima compilazione su una macchina normale, o la CI, lo confermano.
 
 **Da verificare su Windows reale**:
+- v1.27: clic sul percorso e trascinamento del separatore in Windows Terminal e nella console classica (eventi del mouse con il tasto premuto, come per la barra di scorrimento della v1.15), con percorsi lunghi tagliati e dentro gli archivi;
 - v1.26: archivi grandi (ordinamento per dimensione dentro uno ZIP o 7z con molte cartelle, F5 di molte cartelle marcate dentro un archivio, Alt+U), anche su una share;
 - v1.25: ricerca di un testo, vista piatta e preparazione di una copia **su una share** (il guadagno atteso maggiore: confronto con la 1.24) e su un disco meccanico; → nell'albero su una share lenta (`…`, gofm che risponde, ramo che si apre);
 - v1.24: aspetto e velocità dei pannelli con molti file (vista piatta grande: marcature, scorrimento, PgUp/PgDn, Home/End, clic e trascinamento sulla barra), in Windows Terminal e nella console classica;
@@ -1475,6 +1494,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 |---|---|
 | 1.0 | Doppio pannello, operazioni di base, Cestino, ZIP, ricerca, filtro, anteprima; interfaccia in italiano |
 | 1.1 | Frecce ←/→, interfaccia in inglese, anteprima ed estrazione 7z |
+| 1.27 | **Clic sul percorso** nel bordo superiore per andare a una cartella (anche negli archivi; `…` = Go to); **separatore mobile** fra i pannelli con il mouse (doppio clic = metà e metà, minimo 34 colonne, solo per la sessione) |
 | 1.26 | **Archivi grandi**: totali delle cartelle una volta per archivio (ordinamento per dimensione della radice di uno ZIP da 200 000 file ~1,2 s → ~20 ms), filtro della selezione con un insieme (~290 → ~21 ms), cartelle create una volta in estrazione, Alt+U con una lettura |
 | 1.25 | **Letture in parallelo**: ricerca di un testo su 4 file insieme con buffer riusati (10 000 file: ~800 → ~41 ms), vista piatta e preparazione delle copie su 8 cartelle insieme, stessi risultati; **albero**: → legge il ramo in background |
 | 1.24 | **Tabella virtuale**: celle costruite solo per le righe disegnate; marcatura in una vista piatta di 200 000 file circa 8 ms invece di 400 |
@@ -1505,7 +1525,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 
 ## 13. Prompt per rigenerare il programma
 
-Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.26. Le stringhe dell'interfaccia sono indicate testualmente.
+Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.27. Le stringhe dell'interfaccia sono indicate testualmente.
 
 ````text
 Crea "gofm", un file manager a doppio pannello per il terminale di Windows, in Go (go.mod:
@@ -1516,10 +1536,10 @@ golang.org/x/text (charmap CP437/850/852/858/866 e Windows1252, unicode UTF-16),
 github.com/rivo/uniseg e github.com/bodgit/sevenzip v1.6 (7z in sola lettura).
 Interfaccia interamente in INGLESE. Deve compilare e girare anche su Linux per i test
 (file sys_windows.go e sys_other.go con build tag). Scrivi test unitari per tutta la
-logica portabile. Versione "1.26".
+logica portabile. Versione "1.27".
 
 AVVIO: gofm [left_folder] [right_folder]; -h/--help//? stampa
-"gofm 1.26 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
+"gofm 1.27 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
 Un argomento \\server apre l'elenco share.
 MEMORIA (state.go): stato JSON {version:1, left, right, active "left"|"right", driveDirs
 {lettera: cartella}, basicIcons bool omitempty, colorScheme "dark"|"light" omitempty} in state.json NELLA CARTELLA DELL'ESEGUIBILE
@@ -1687,7 +1707,19 @@ TASTI (cattura a livello di Application, solo quando la pagina in primo piano è
 - Tab/Shift+Tab cambia pannello. ← padre. → entra in cartella/unità/share/"..", su
   .zip/.7z su disco apre l'archivio, su altri file nulla. Invio come → per le cartelle,
   anteprima per i file nell'archivio, altrimenti apertura con ShellExecute "open"
-  (xdg-open/open fuori da Windows; errore "Cannot open file:\n"). DOPPIO CLIC su una riga
+  (xdg-open/open fuori da Windows; errore "Cannot open file:\n"). CLIC SUL PERCORSO (v1.27,
+  title.go): clic sinistro sulla riga del bordo superiore di un pannello -> focus al pannello;
+  colonna -> runa del titolo mostrato (dopo bordo e spazio, larghezze uniseg); con il percorso
+  tagliato a sinistra la runa 0 è "…" -> Go to (Alt+L) con la cartella del pannello; altrimenti
+  la parte del percorso che contiene la runa (unità C:\, \\server = elenco share, / su Unix;
+  il separatore dopo un nome appartiene a quel nome) -> chdir(cartella, nome della cartella
+  successiva); dentro un archivio anche la radice dell'archivio e le cartelle interne; cartella
+  corrente e parentesi: nulla. SEPARATORE MOBILE (v1.27, split.go): la riga dei pannelli è un
+  Flex con MouseHandler proprio; maniglia = bordo sinistro del lato destro, e bordo destro del
+  lato sinistro se non mostra la barra di scorrimento; premuto -> trascinamento (il Flex tiene
+  il mouse fino al rilascio), il lato destro comincia dove è il puntatore, almeno 34 colonne
+  per lato, proporzione in millesimi (arrotondata per eccesso) solo per la sessione; doppio
+  clic -> metà e metà; vale con l'albero e dopo Ctrl+U. DOPPIO CLIC su una riga
   (tview.MouseLeftDoubleClick) = Invio se la riga è quella del cursore, altrimenti sposta solo
   il cursore; il pannello prende il focus.
 - CURSORE DOPO UN CARICAMENTO (firstRow): sul nome richiesto (esatto, altrimenti senza
@@ -1721,7 +1753,7 @@ sempre. Il risultato fa ridisegnare la riga e il totale sul bordo.
   riga più lunga + 4 (righe <= 76 celle); chiusura con Esc, Invio, F2, q. Sezioni (titolo nel
   colore di selezione grassetto, tasto nel colore label allineato): Navigation (↑ ↓ con PgUp
   PgDn Home End, →, ←, Backspace, Enter, Tab / Shift+Tab, Ctrl+→, Ctrl+←, Alt+E, Alt+L, Alt+V,
-  Shift+letter, Mouse click), Search and selection (a–z 0–9 …, Space / Ins, Ctrl+A, Esc,
+  Shift+letter, Mouse click, Click on the path, Drag the divider), Search and selection (a–z 0–9 …, Space / Ins, Ctrl+A, Esc,
   Alt+F7, Ctrl+F7), Files (F2, F3, F4, F5, F6, F7, Del, F9, Alt+U, F12), View (Ctrl+B, Alt+O,
   Alt+D, Alt+H, Alt+R, Ctrl+L, Alt+I, Ctrl+F9), Program (Ctrl+F2, Ctrl+W / Alt+Q). Un test verifica che
   ogni voce della barra tasti compaia nel riepilogo.

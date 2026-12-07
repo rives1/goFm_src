@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.26"
+const version = "1.27"
 
 type FM struct {
 	app     *tview.Application
@@ -34,7 +34,9 @@ type FM struct {
 
 	basicIcons bool // Alt+I: basic symbols instead of Nerd Font icons
 
-	root, panelsBox *tview.Flex // kept to recolour them (Ctrl+F9)
+	root      *tview.Flex // kept to recolour it (Ctrl+F9)
+	panelsBox *splitFlex  // the two panels, with the movable divider (v1.27, split.go)
+	split     int         // thousandths of the width given to the left side (v1.27)
 
 	queue opQueue    // v1.19: copies, moves and pastes run one after the other
 	qpane *queuePane // the pane of the queue, shown while there are jobs
@@ -138,9 +140,9 @@ func newFM(leftDir, rightDir string, st savedState) *FM {
 	fm.status = newStatusBar(fm)
 	fm.keybar = newKeyBar(fm)
 
-	fm.panelsBox = tview.NewFlex().
-		AddItem(fm.left.table, 0, 1, true).
-		AddItem(fm.right.table, 0, 1, false)
+	fm.panelsBox = &splitFlex{Flex: tview.NewFlex(), fm: fm}
+	fm.split = splitHalf
+	fm.fillPanels(fm.left.table, fm.right.table)
 	fm.root = tview.NewFlex().SetDirection(tview.FlexRow).
 		AddItem(fm.panelsBox, 0, 1, true).
 		AddItem(fm.status, 1, 0, false).
@@ -2068,9 +2070,7 @@ func (fm *FM) swapPanels() {
 	}
 	leftActive := fm.active == fm.left
 	fm.left, fm.right = fm.right, fm.left
-	fm.panelsBox.Clear().
-		AddItem(fm.left.table, 0, 1, true).
-		AddItem(fm.right.table, 0, 1, false)
+	fm.fillPanels(fm.left.table, fm.right.table)
 	if leftActive {
 		fm.setActive(fm.left, true)
 	} else {

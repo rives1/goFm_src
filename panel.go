@@ -137,6 +137,8 @@ type Panel struct {
 	renderQueued bool          // a render is already queued (renderSoon)
 	resortQueued bool          // a sort is already queued (resortSoon, v1.22)
 	content      *panelContent // the table's cells, built on demand (v1.24, vtable.go)
+	titleShown   []rune        // the title as shown, without the spaces around it (v1.27)
+	titleCut     int           // runes of the location replaced by "…" on the left (v1.27)
 
 	// Folder history (v1.23, history.go): locations visited, current position, and
 	// whether the move in progress comes from Alt+←/→.
@@ -602,10 +604,13 @@ func (p *Panel) updateTitle() {
 	if label := p.selectionLabel(); label != "" && len([]rune(label))+4 <= w+2 {
 		w -= len([]rune(label)) + 1
 	}
+	p.titleCut = 0
 	if w > 10 && len([]rune(title)) > w-4 {
 		r := []rune(title)
-		title = "…" + string(r[len(r)-(w-5):])
+		p.titleCut = len(r) - (w - 5) // runes replaced by "…"
+		title = "…" + string(r[p.titleCut:])
 	}
+	p.titleShown = []rune(title) // for clicks on the path (v1.27, title.go)
 	p.table.SetTitle(" " + tview.Escape(title) + " ")
 }
 

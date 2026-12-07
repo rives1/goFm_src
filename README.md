@@ -109,6 +109,8 @@ uses a function key, **Alt+letter**, **Ctrl+letter**, or **Shift+letter** (drive
 | F8 | **operations pane**: focus on the running and queued copies/moves/pastes — Pause, Cancel, Remove (see *Progress*) |
 | Ctrl+W / Alt+Q | quit (F10 does nothing since 1.16); with operations running, asks first |
 | Right click | mark or unmark the item under the pointer |
+| Click on the path | in the top border of a panel: go to that folder (see *Path and divider*) |
+| Drag the divider | between the panels: make one wider, the other narrower; double click: half and half |
 | F12 | **compare** the two panels by name, size and date: marks, on each side, the files missing on the other side and the **newer** copy of files on both sides (see *Comparing folders*) |
 | Alt+F7 | search subfolders by name and/or content (up to 4 files read at the same time) |
 | Ctrl+F7 | filter the panel (`text` or `*.pdf`) |
@@ -288,6 +290,12 @@ Compress, extract (also F5 inside an archive), delete and the other operations a
 - Long names are shortened to fit the window, keeping the extension (`a really very extre….pdf`), so size and date always stay visible.
 - The **status bar** follows the same rule: fixed columns on the right (size, date and time, attributes, item count) and a name column that takes the remaining space.
 - The text cursor (in input fields) is a **blinking underscore**.
+
+## Path and divider
+
+**Click on the path** in the top border of a panel to go to that folder: in `C:\Users\me\Documents`, a click on `Users` shows `C:\Users` with the cursor on `me`. The current folder and the part in brackets (`[sort: …]`) do nothing. Inside an archive the folders of the archive, the archive itself (its root) and the folders above it work the same way. When the path is too long and starts with `…`, a click on `…` opens *Go to* (Alt+L) with the whole path.
+
+**Drag the divider** between the two panels with the mouse to make one wider and the other narrower; a **double click** on it puts it back in the middle. The handle is the left border of the right panel, and also the right border of the left panel when that panel has no scroll bar (otherwise that border is the scroll bar). Each side keeps at least 34 columns, so the size and date stay readable. The width follows a resized window, also works with the tree, survives Ctrl+U and lasts until gofm is closed.
 
 ## Scroll bar
 

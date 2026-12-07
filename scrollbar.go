@@ -89,6 +89,15 @@ func (v *panelView) MouseHandler() func(action tview.MouseAction, event *tcell.E
 			setFocus(v)
 			return true, v
 		}
+		// v1.27: a click on the path in the top border moves the panel there.
+		if x, y := event.Position(); action == tview.MouseLeftClick && v.InRect(x, y) {
+			if _, by, _, _ := v.GetRect(); y == by {
+				setFocus(v)
+				if v.p.titleClick(x) {
+					return true, nil
+				}
+			}
+		}
 		if v.rightClick(action, event, setFocus) { // v1.16: right button marks
 			return true, nil
 		}

@@ -32,6 +32,8 @@ var helpSections = []helpSection{
 		{"Alt+V", "drive list"},
 		{"Shift+letter", "go to that drive (last folder used there)"},
 		{"Mouse click", "select a row; key bar: run the key; scroll bar: jump"},
+		{"Click on the path", "go to that folder; on … : Go to with the whole path"},
+		{"Drag the divider", "resize the panels; double click: half and half"},
 		{"Double click", "same as Enter: open the folder or the file"},
 		{"Right click", "mark or unmark the item"},
 	}},

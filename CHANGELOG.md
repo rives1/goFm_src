@@ -2,6 +2,12 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.27 — 2026-12-07
+
+- **Click on the path** in the top border of a panel to go to that folder; the cursor lands on the folder you came from. Works inside archives too (folders of the archive, the archive root, the folders above it). The current folder and the part in brackets do nothing; on a path cut on the left, a click on `…` opens *Go to* (Alt+L) with the whole path.
+- **Movable divider**: drag the border between the two panels with the mouse to resize them; a double click puts it back in the middle. Each side keeps at least 34 columns; the width follows a resized window, works with the tree and Ctrl+U, and lasts until gofm is closed. When the left panel shows a scroll bar its right border stays the scroll bar, and the left border of the right panel is the handle.
+- The key summary (Ctrl+F2) lists both.
+
 ## 1.26 — 2026-12-07
 
 Faster with large archives, same behaviour. Measured on Linux with a ZIP of 200 000 files in 200 folders (new benchmarks in `bench_test.go`):

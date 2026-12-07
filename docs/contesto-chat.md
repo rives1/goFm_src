@@ -1,6 +1,6 @@
-# gofm — contesto per proseguire in una nuova chat (versione 1.26)
+# gofm — contesto per proseguire in una nuova chat (versione 1.27)
 
-> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.26**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
+> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.27**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
 
 ## A. Dove sono le cose
 
@@ -8,16 +8,16 @@
 - **Copia locale** (PC dell'utente): `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`.
 - **Cartella dei pacchetti**: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\`, con `gofm-<versione>-windows.zip`, `.sha256`, `gofm-<versione>-repo.zip`, `gofm-<versione>-specifiche-compatte.md`, `gofm-<versione>-contesto-chat.md` e `microsoft-false-positive-submission.md`. Nel repository: `docs/contesto-chat.md`.
 - **Stato git al 07/12/2026**:
-  - 1.22 pubblicata e `f30b3bb` inviato; commit `versione 1.23` (`9ff7969`), `versione 1.24` (`299c47f`) e `versione 1.25` (`e488805`) con i loro tag, verificati dall'utente;
-  - commit `versione 1.26` con tag annotato `v1.26` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
-- **SHA-256 dell'eseguibile**: nelle note della Release `v1.26` su GitHub e nel file `gofm-1.26-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
+  - pubblicate fino alla 1.25 (`origin/main` = `e488805`); commit `versione 1.26` (`813cfb8`) con tag, verificato dall'utente;
+  - commit `versione 1.27` con tag annotato `v1.27` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
+- **SHA-256 dell'eseguibile**: nelle note della Release `v1.27` su GitHub e nel file `gofm-1.27-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
 
 ## B. In sospeso
 
-1. **Push** di 1.23–1.26 (`git push --follow-tags`) e controllo delle Release (SHA-256 attesi sopra; CI verde).
-2. **Prove su Windows reale della 1.26**: archivi grandi — ordinamento per dimensione (Alt+O) dentro uno ZIP o 7z con molte cartelle, F3 su una cartella dell'archivio, F5 con molte cartelle marcate dentro l'archivio, Alt+U; anche da una share. **Le versioni 1.23, 1.24 e 1.25 sono state verificate dall'utente il 07/12/2026.** Resta, se mai servirà, l'avviso ARM della 1.19.
-3. **Piano delle ottimizzazioni completato** (valutazione dell'11/11/2026, scelte dell'utente del 07/12/2026): F (1.23), A tabella virtuale (1.24), B, C, E letture in parallelo e albero in background (1.25), D archivi grandi (1.26). Nessuna richiesta aperta: la prossima versione dipende da nuove richieste dell'utente. Possibili spunti non richiesti, da proporre solo se utili: apertura degli archivi senza una funzione per voce (meno allocazioni, guadagno piccolo); misura delle prestazioni su share reali.
-4. **Scelte di Claude da confermare (1.26)**: nessuna scelta visibile; si è intervenuti solo dove le misure mostravano un costo (apertura e navigazione lasciate com'erano). Le scelte della 1.25 (4 file e 8 cartelle insieme, ramo letto in background che si apre da solo, insieme dei file al limite della vista piatta) valgono come confermate con la verifica dell'utente.
+1. **Push** di 1.26 e 1.27 (`git push --follow-tags`) e controllo delle Release (SHA-256 attesi sopra; CI verde: i test della 1.27 hanno casi solo per Windows in `TestDiskParts`).
+2. **Prove su Windows reale della 1.27**: clic sulle cartelle del percorso (anche con un percorso lungo tagliato, su `…`, dentro un archivio, su una share `\\server\share`), trascinamento del separatore e doppio clic, in Windows Terminal e nella console classica. **Le versioni 1.23–1.26 sono state verificate dall'utente il 07/12/2026.** Resta, se mai servirà, l'avviso ARM della 1.19.
+3. **Nessuna richiesta aperta** oltre alle prove: il piano delle ottimizzazioni (A–F) è completo (1.23–1.26). La prossima versione dipende da nuove richieste dell'utente.
+4. **Scelte di Claude da confermare (1.27)**: il separatore dopo un nome del percorso appartiene a quel nome; il clic sul percorso dà il focus al pannello cliccato; minimo di 34 colonne per lato (sotto, le colonne di dimensione e data si tagliavano); dentro un archivio la cartella che lo contiene è raggiungibile dal percorso con il cursore sull'archivio; Go to da `…` propone la cartella del pannello (per un archivio, quella che lo contiene). Le scelte delle versioni precedenti sono confermate.
 5. **Defender**: chiuso il 07/12/2026: le versioni recenti non vengono più segnalate; nessuna segnalazione a Microsoft, firma del codice non richiesta.
 6. **Font**: domanda chiusa il 07/12/2026 (risposta E: l'alternativa a Cascadia Mono NF non serve più).
 7. **File dei punti aperti**: `gofm-punti-aperti.md` nella cartella dei pacchetti, compilato dall'utente il 07/12/2026 e applicato nella 1.23 (push 1.22 fatto, `build.cmd` già tolto, tre file recuperati).
@@ -57,6 +57,7 @@
 | 1.9 | icone per tipo di file (Nerd Font / simboli, Alt+I) |
 | 1.10 | correzione del focus alla chiusura delle finestre; seconda conferma per cartelle con sottocartelle; riepilogo dei tasti; F12 per nome+dimensione+data; Release GitHub con pacchetto |
 | 1.11 | Go 1.27.3 fissato; metadati Windows (versione, manifest, icona); build riproducibile; nota sui falsi positivi degli antivirus |
+| 1.27 | clic sul percorso per andare a una cartella (`…` = Go to); separatore mobile fra i pannelli (mouse, doppio clic = metà, minimo 34 colonne, sessione) |
 | 1.26 | archivi grandi: totali delle cartelle una volta per archivio (ordinamento per dimensione ~1,2 s → ~20 ms su 200 000 voci), filtro della selezione con un insieme, cartelle create una volta, Alt+U con una lettura |
 | 1.25 | letture in parallelo: ricerca di un testo (4 file, buffer riusati: ~800 → ~41 ms su 10 000 file), vista piatta e preparazione delle copie (8 cartelle), stessi risultati; albero: → legge il ramo in background |
 | 1.24 | tabella virtuale: celle costruite solo per le righe disegnate (marcatura su 200 000 voci ~8 ms invece di ~400) |
@@ -75,9 +76,9 @@
 
 ---
 
-## Specifiche compatte 1.26
+## Specifiche compatte 1.27
 
-Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.26-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
+Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.27-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
 
 ### 0. Regole di lavoro
 
@@ -96,7 +97,7 @@ Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel 
 
 File manager a **doppio pannello** per il terminale di Windows (Windows Terminal consigliato, funziona anche nella console classica), stile Norton/Midnight/Total Commander. **Go** (minimo 1.24; release compilate con **Go 1.27.3**, fissato in `go.mod` con `toolchain go1.27.3` e nei workflow), un solo eseguibile senza dipendenze: `gofm.exe` (x64, circa 7 MB; nessuna build ARM64 dalla v1.19). Librerie: tview v0.42, tcell v2.13.10, uniseg, bodgit/sevenzip v1.6 (7z in sola lettura), fsnotify v1.8, x/sys, x/text. Compila e gira anche su Linux e macOS, per sviluppo e test.
 
-Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.26 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
+Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.27 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
 
 ### 2. Interfaccia
 
@@ -397,6 +398,9 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - **Albero**: → su un ramo mai letto lo legge in background (`readTreeChildren`, `loadInBackground`): `…`, gofm risponde, poi il ramo si apre con il cursore fermo; → durante la lettura ignorato. `treeReadAsync` falso nei test senza interfaccia.
 ##### 5.28 Novità della v1.26
 - **Archivi grandi** (misurati prima: ZIP di 200 000 file): `archView.folderTotal` (totali di tutte le cartelle in una passata, alla prima richiesta: ordinamento per dimensione della radice ~1,2 s → ~20 ms; usato da `ensureSize` e da F3), `archView.find` (indice dei nomi), `selectionPicker` (filtro dell'estrazione della selezione con un insieme: ~290 → ~21 ms), cartelle create una volta in `extractFiltered`, `archiveRoots` (Alt+U legge l'archivio una volta). Apertura (~80 ms, libreria `archive/zip`) e navigazione (~3 ms) non toccate: già abbastanza veloci.
+##### 5.29 Novità della v1.27
+- **Clic sul percorso** (`title.go`): clic sinistro sulla riga del bordo superiore → `titleClick(x)`: colonna → runa del titolo mostrato (`titleShown`, `titleCut`); `…` di un percorso tagliato → Go to (Alt+L) con la cartella del pannello (scelta dell'utente); altrimenti la parte del percorso (`diskParts`: unità, `\\server` = elenco share, `/` su Unix; separatore alla cartella prima; dentro un archivio anche radice dell'archivio e cartelle interne) → `chdir(cartella, cartella successiva)`; cartella corrente e parentesi: nulla.
+- **Separatore mobile** (`split.go`): `panelsBox` è uno `splitFlex`; maniglia = bordo sinistro del lato destro, e bordo destro del lato sinistro se non mostra la barra di scorrimento; trascinamento con il mouse (proporzione in millesimi, arrotondata per eccesso), minimo 34 colonne per lato, doppio clic = metà e metà, solo per la sessione (scelte dell'utente: solo mouse, sessione, doppio clic); `fillPanels` all'avvio, con Ctrl+U e con l'albero.
 
 ### 6. Codice
 
@@ -422,6 +426,8 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 | tree.go | vista ad albero (v1.14) |
 | prefix.go | prefisso ai nomi (v1.14); `afterRename` |
 | capitalize.go | iniziali maiuscole, Ctrl+R (v1.18) |
+| title.go | clic sul percorso (v1.27) |
+| split.go | separatore mobile (v1.27) |
 | vtable.go | tabella virtuale dei pannelli (v1.24) |
 | history.go | storico delle cartelle per pannello, Alt+←/→ (v1.23) |
 | queue.go | coda di copia/spostamento/incolla, riquadro delle operazioni, F8, uscita con conferma (v1.19) |
@@ -438,6 +444,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 | scripts/make-small-icons.py | icone a 32 e 48 px disegnate a pixel (Pillow) |
 | v111_test.go | compilatore fissato, risorse Windows |
 | v112_test.go | schemi, unità, ordinamento, tasti, barra e clic, editor, conflitti, cancellazione definitiva |
+| v127_test.go | parti del percorso, clic sul percorso (anche tagliato e negli archivi), trascinamento e doppio clic del separatore, maniglia e barra di scorrimento |
 | v126_test.go | totali delle cartelle, indice dei nomi, filtro della selezione uguali a prima; Alt+U ed estrazione della selezione |
 | v125_test.go | ricerca, vista piatta e preparazione delle copie in parallelo uguali al riferimento sequenziale; albero in background; `lowerInto` e testo fra due blocchi |
 | v124_test.go | tabella virtuale (righe costruite, marcatura dopo render, cache limitata, fuori intervallo, nome troncato) |
@@ -499,7 +506,8 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - icona e proprietà del file in Esplora risorse; effetto dei metadati su Defender (prima verifica con la Release 1.11);
 - v1.12: tipi di unità e bus USB, cancellazione su unità di rete, F4 con Notepad, clic sulla barra, decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9 e Ctrl+A nei terminali Windows (nella console classica Ctrl+A potrebbe essere intercettato dalla selezione del testo).
 
-- v1.26: archivi grandi (ordinamento per dimensione, F5 di molte cartelle marcate, Alt+U), anche su una share.
+- v1.27: clic sul percorso e trascinamento del separatore nei terminali Windows.
+- v1.26 (**verificata dall'utente il 07/12/2026**): archivi grandi (ordinamento per dimensione, F5 di molte cartelle marcate, Alt+U), anche su una share.
 - v1.25 (**verificata dall'utente il 07/12/2026**): ricerca di un testo, vista piatta e preparazione di una copia su una share e su un disco meccanico; → nell'albero su una share lenta.
 - v1.24 (**verificata dall'utente il 07/12/2026**): pannelli con molti file (vista piatta grande: marcature, scorrimento, PgUp/PgDn, Home/End, barra di scorrimento) nei terminali Windows.
 - v1.23 (**verificata dall'utente il 07/12/2026**, Alt+←/→ funzionano anche in Windows Terminal): Alt+←/→ in Windows Terminal (che li lega a *moveFocus* tra riquadri divisi: con un solo riquadro il tasto potrebbe non arrivare; rimedio nel README) e nella console classica; storico con archivi e share.
