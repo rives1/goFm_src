@@ -2,6 +2,14 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.25 — 2026-12-07
+
+Faster on large trees and network shares, same results.
+
+- **Search for a text** (Alt+F7, *Containing text*): up to 4 files are read at the same time, and the buffers are reused from file to file instead of being allocated for every file and every chunk. 10 000 small files on a local disk: about 800 ms → **about 40 ms**, memory allocated 2.7 GB → 9 MB. The results and their order are the same as before.
+- **Flat view** (Ctrl+B) and **preparation of copies and moves**: up to 8 folders are read at the same time. On a network share every folder listing is a round trip, and now several are on the way at once; on a local disk the gain is smaller (10 000 files in 200 folders: about 26 → 20 ms for the flat view, 29 → 21 ms for the preparation of a copy, measured on a 2-core machine). The list and the files that already exist at the destination (asked in the same order) are the same as before. When a flat view reaches its limit of 200 000 files, which files make the cut can differ from before.
+- **Tree** (Ctrl+T): → on a folder never opened reads its subfolders in the background: the branch shows `…` meanwhile and gofm keeps answering (before, a slow share froze the program until the folder was read). When the read ends the branch opens; the cursor stays where it is by then.
+
 ## 1.24 — 2026-12-07
 
 Faster with large listings, same behaviour.

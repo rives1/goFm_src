@@ -18,6 +18,10 @@ import (
 func TestMain(m *testing.M) {
 	dir, _ := os.MkdirTemp("", "gofm-test")
 	os.Setenv("GOFM_CONFIG", filepath.Join(dir, "gofm.ini"))
+	// v1.25: the tree reads branches in the background only with the interface
+	// running; the tests that drive the tree directly expect the old synchronous read
+	// (TestTreeBackgroundRead turns it on).
+	treeReadAsync = false
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

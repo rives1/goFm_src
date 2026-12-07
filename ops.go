@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -240,12 +241,54 @@ type searchHit struct {
 	isDir bool
 }
 
+// searchWorkers is how many files are read at the same time when searching for a
+// text (v1.25), like the copy of small files: on an SSD or a share the reads overlap
+// their latencies; the folders are still walked one after the other.
+const searchWorkers = 4
+
+// search walks root in name order and returns the matches in that order, at most
+// limit. With a text to find, the files whose name matches are read by
+// searchWorkers goroutines (v1.25); each candidate keeps its place in the walk, so
+// the result is the same as a search done one file at a time.
 func (o *opCtx) search(root, namePat, content string, includeHidden bool, limit int) []searchHit {
-	var hits []searchHit
+	type hit struct {
+		idx int
+		searchHit
+	}
+	var (
+		mu    sync.Mutex
+		hits  []hit
+		found atomic.Int64
+	)
+	add := func(h hit) {
+		mu.Lock()
+		hits = append(hits, h)
+		mu.Unlock()
+		found.Add(1)
+	}
 	needle := bytes.ToLower([]byte(content))
+	jobs := make(chan hit, searchWorkers*4)
+	var wg sync.WaitGroup
+	if len(needle) > 0 {
+		for w := 0; w < searchWorkers; w++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				var bufs containsBufs // reused for every file this reader checks
+				for j := range jobs {
+					if !o.cancelled() && fileContainsBuf(j.path, needle, o, &bufs) {
+						add(j)
+					}
+				}
+			}()
+		}
+	}
 	lastTick := time.Now()
+	idx := 0
 	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if o.cancelled() || len(hits) >= limit {
+		// Stop when enough matches are known: every candidate given out before has a
+		// place earlier in the walk, so the first limit matches are among them.
+		if o.cancelled() || found.Load() >= int64(limit) {
 			return filepath.SkipAll
 		}
 		if err != nil {
@@ -263,7 +306,7 @@ func (o *opCtx) search(root, namePat, content string, includeHidden bool, limit 
 		}
 		if time.Since(lastTick) > 150*time.Millisecond {
 			lastTick = time.Now()
-			o.cur.Store(fmt.Sprintf("%d found — %s", len(hits), path))
+			o.cur.Store(fmt.Sprintf("%d found — %s", found.Load(), path))
 		}
 		if path == root {
 			return nil
@@ -271,26 +314,54 @@ func (o *opCtx) search(root, namePat, content string, includeHidden bool, limit 
 		if namePat != "" && !matchName(d.Name(), namePat) {
 			return nil
 		}
+		idx++
+		h := hit{idx, searchHit{path: path, isDir: d.IsDir()}}
 		if len(needle) > 0 {
-			if !d.Type().IsRegular() || !fileContains(path, needle, o) {
-				return nil
+			if d.Type().IsRegular() {
+				jobs <- h
 			}
+			return nil
 		}
-		hits = append(hits, searchHit{path: path, isDir: d.IsDir()})
+		add(h)
 		return nil
 	})
-	return hits
+	close(jobs)
+	wg.Wait()
+	sort.Slice(hits, func(i, j int) bool { return hits[i].idx < hits[j].idx })
+	if len(hits) > limit {
+		hits = hits[:limit]
+	}
+	out := make([]searchHit, len(hits))
+	for i, h := range hits {
+		out[i] = h.searchHit
+	}
+	return out
 }
+
+// containsBufs are the buffers of one reader of fileContains (v1.25): the chunk read
+// and its lower-case copy, kept from file to file instead of 256 KB + a copy per
+// chunk for every file (2.7 GB allocated to search 10 000 small files).
+type containsBufs struct{ buf, low []byte }
+
+const containsChunk = 256 << 10
 
 // fileContains looks for needle (already lower-case) chunk by chunk.
 func fileContains(path string, needle []byte, o *opCtx) bool {
+	return fileContainsBuf(path, needle, o, &containsBufs{})
+}
+
+// fileContainsBuf is fileContains with buffers reused across calls (one set per
+// goroutine).
+func fileContainsBuf(path string, needle []byte, o *opCtx, b *containsBufs) bool {
 	f, err := os.Open(path)
 	if err != nil {
 		return false
 	}
 	defer f.Close()
-	const chunk = 256 << 10
-	buf := make([]byte, chunk+len(needle))
+	if n := containsChunk + len(needle); cap(b.buf) < n {
+		b.buf, b.low = make([]byte, n), make([]byte, n)
+	}
+	buf := b.buf[:containsChunk+len(needle)]
 	carry := 0
 	for {
 		if o.cancelled() {
@@ -299,7 +370,7 @@ func fileContains(path string, needle []byte, o *opCtx) bool {
 		n, err := f.Read(buf[carry:])
 		if n > 0 {
 			window := buf[:carry+n]
-			if bytes.Contains(bytes.ToLower(window), needle) {
+			if bytes.Contains(lowerInto(b.low, window), needle) {
 				return true
 			}
 			keep := len(needle) - 1
@@ -313,6 +384,23 @@ func fileContains(path string, needle []byte, o *opCtx) bool {
 			return false
 		}
 	}
+}
+
+// lowerInto is bytes.ToLower(src) written into dst when src is ASCII (no new memory);
+// text with other characters goes through bytes.ToLower as before, so the matches
+// are the same.
+func lowerInto(dst, src []byte) []byte {
+	dst = dst[:len(src)]
+	for i, c := range src {
+		if c >= utf8.RuneSelf {
+			return bytes.ToLower(src)
+		}
+		if 'A' <= c && c <= 'Z' {
+			c += 'a' - 'A'
+		}
+		dst[i] = c
+	}
+	return dst
 }
 
 // deleteAll deletes items permanently (Del on a network drive, v1.12).

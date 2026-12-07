@@ -110,7 +110,7 @@ uses a function key, **Alt+letter**, **Ctrl+letter**, or **Shift+letter** (drive
 | Ctrl+W / Alt+Q | quit (F10 does nothing since 1.16); with operations running, asks first |
 | Right click | mark or unmark the item under the pointer |
 | F12 | **compare** the two panels by name, size and date: marks, on each side, the files missing on the other side and the **newer** copy of files on both sides (see *Comparing folders*) |
-| Alt+F7 | search subfolders by name and/or content |
+| Alt+F7 | search subfolders by name and/or content (up to 4 files read at the same time) |
 | Ctrl+F7 | filter the panel (`text` or `*.pdf`) |
 | Alt+U | extract the whole archive under the cursor (or the marked items while browsing one) |
 | Alt+L | go to a path: `C:\x`, `%USERPROFILE%`, `~`, `\\server` (share list), `\\server\share\dir` |
@@ -265,6 +265,8 @@ The 2-second tolerance covers FAT/exFAT drives and many NAS, which store times w
 **Preparing a copy (since 1.17).** Before the first byte is copied, gofm reads each source folder **once** to count the bytes and to find the files that already exist at the destination; when the same folder exists there, it reads that folder once too and compares the names in memory. The copy then uses what was read instead of reading the folders again. Before 1.17 the tree was walked three times and every file cost two separate checks — with 10 000 files already at the destination that is about 20 000 round trips to the server, i.e. minutes on a slow VPN (an estimate: it depends on the latency). A move to a free name on the same drive is a rename and is not read at all.
 
 Marked folders are measured at most three at a time, so marking hundreds of folders on a NAS or a spinning disk does not start hundreds of competing scans.
+
+**Large trees and shares (since 1.25).** The flat view and the preparation of a copy read up to 8 folders at the same time, and a search for a text reads up to 4 files at the same time, with the results in the same order as before. In the tree, opening a folder for the first time (→) reads it in the background: the branch shows `…` and gofm keeps answering.
 
 **Large listings (since 1.20).** Sorting a folder or a flat view is more than twice as fast (200 000 names in about 60 ms), and redrawing the rows after a mark or a refresh is about 20% faster. Since 1.23 the quick search in a flat view of 200 000 files takes about 7 ms per letter (31 ms before). Since 1.24 a panel builds only the rows on screen: marking an item in a flat view of 200 000 files and redrawing takes about 8 ms instead of about 400 ms.
 

@@ -29,6 +29,11 @@ import (
 // treeDelay is how long the tree cursor must rest before the right panel follows it.
 var treeDelay = 150 * time.Millisecond
 
+// treeReadAsync: → reads a branch never read before in the background (v1.25), so a
+// slow share does not block the program; the branch shows "…" meanwhile. The tests
+// that drive the tree without running the interface set it to false.
+var treeReadAsync = true
+
 // treeNode is a folder of the tree. Children are read when the node is first opened.
 type treeNode struct {
 	path, name string
@@ -36,6 +41,7 @@ type treeNode struct {
 	parent     *treeNode
 	children   []*treeNode
 	loaded     bool // children read
+	loading    bool // children being read in the background (→, v1.25)
 	expanded   bool
 	hidden     bool
 	isLink     bool
@@ -155,17 +161,23 @@ func (t *treeView) showHidden() bool { return t.fm.left.showHidden }
 // (and can be opened); hidden folders follow Alt+H, except those on the way to pin
 // (v1.21), which are always listed.
 func (t *treeNode) load(showHidden bool, pin string) {
-	t.loaded, t.children = true, nil
-	des, err := os.ReadDir(t.path)
+	t.children, t.loaded = readTreeChildren(t, showHidden, pin), true
+}
+
+// readTreeChildren reads the subfolders of n, sorted by name; it does not change n,
+// so it can run in the background (v1.25).
+func readTreeChildren(n *treeNode, showHidden bool, pin string) []*treeNode {
+	des, err := os.ReadDir(n.path)
 	if err != nil {
-		return
+		return nil
 	}
+	var children []*treeNode
 	for _, de := range des {
 		info, err := de.Info()
 		if err != nil {
 			continue
 		}
-		full := filepath.Join(t.path, de.Name())
+		full := filepath.Join(n.path, de.Name())
 		isDir, isLink := info.IsDir(), false
 		if info.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
 			isLink = true
@@ -181,12 +193,40 @@ func (t *treeNode) load(showHidden bool, pin string) {
 		if hidden && !showHidden && (pin == "" || !isWithin(full, pin)) {
 			continue
 		}
-		t.children = append(t.children, &treeNode{path: full, name: de.Name(), depth: t.depth + 1,
-			parent: t, hidden: hidden, isLink: isLink})
+		children = append(children, &treeNode{path: full, name: de.Name(), depth: n.depth + 1,
+			parent: n, hidden: hidden, isLink: isLink})
 	}
-	sort.SliceStable(t.children, func(i, j int) bool {
-		return strings.ToLower(t.children[i].name) < strings.ToLower(t.children[j].name)
+	sort.SliceStable(children, func(i, j int) bool {
+		return strings.ToLower(children[i].name) < strings.ToLower(children[j].name)
 	})
+	return children
+}
+
+// loadInBackground reads the subfolders of n in a goroutine (→ on a branch never
+// read, v1.25). Meanwhile the branch shows "…" and the tree answers the keys; when
+// the read ends the branch opens, and the cursor stays where it is by then. A branch
+// read in the meantime by something else (Alt+R, the right panel) is left as it is.
+func (t *treeView) loadInBackground(n *treeNode) {
+	n.loading = true
+	t.render()
+	hidden, pin := t.showHidden(), t.pin
+	go func() {
+		children := readTreeChildren(n, hidden, pin)
+		t.queue(func() {
+			n.loading = false
+			if t.fm.tree != t || n.loaded {
+				return // the tree was closed, or the branch was read meanwhile
+			}
+			n.children, n.loaded = children, true
+			if len(children) > 0 {
+				n.expanded = true
+			}
+			t.quiet = true
+			t.selectNode(t.selected())
+			t.quiet = false
+			t.fm.updateStatus()
+		})
+	}()
 }
 
 // sameName compares path components the way the file system does.
@@ -286,6 +326,8 @@ const (
 func (t *treeView) marker(n *treeNode) string {
 	basic := t.fm.basicIcons
 	switch {
+	case n.loading:
+		return "…" // being read (v1.25)
 	case n.leaf():
 		return " "
 	case n.expanded && basic:
@@ -400,10 +442,14 @@ func (t *treeView) apply() {
 // open is →: open a closed branch, or go to the first subfolder of an open one.
 func (t *treeView) open() {
 	n := t.selected()
-	if n == nil {
+	if n == nil || n.loading {
 		return
 	}
 	if !n.loaded {
+		if treeReadAsync {
+			t.loadInBackground(n)
+			return
+		}
 		n.load(t.showHidden(), t.pin)
 	}
 	switch {

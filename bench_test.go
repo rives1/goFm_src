@@ -169,3 +169,46 @@ func BenchmarkMarkAndDraw200k(b *testing.B) {
 		p.table.Draw(s)
 	}
 }
+
+// benchTree makes folders×files small files (for the v1.25 benchmarks).
+func benchTree(b *testing.B, folders, files int) string {
+	root := b.TempDir()
+	for d := 0; d < folders; d++ {
+		dir := filepath.Join(root, fmt.Sprintf("d%03d", d/20), fmt.Sprintf("s%03d", d))
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			b.Fatal(err)
+		}
+		for f := 0; f < files; f++ {
+			body := make([]byte, 2048)
+			if f%50 == 0 {
+				copy(body[1000:], "needle")
+			}
+			if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("f%03d.txt", f)), body, 0o644); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+	return root
+}
+
+// Flat view of 200 folders × 50 files (v1.25).
+func BenchmarkFlatScan10k(b *testing.B) {
+	root := benchTree(b, 200, 50)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if list, _ := (&opCtx{}).flatScan(root, false); len(list) != 10_000 {
+			b.Fatal(len(list))
+		}
+	}
+}
+
+// Search for a text in 200 folders × 50 files (v1.25).
+func BenchmarkSearchContent10k(b *testing.B) {
+	root := benchTree(b, 200, 50)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if hits := (&opCtx{}).search(root, "", "needle", false, 2000); len(hits) != 200 {
+			b.Fatal(len(hits))
+		}
+	}
+}

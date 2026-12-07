@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.24"
+const version = "1.25"
 
 type FM struct {
 	app     *tview.Application

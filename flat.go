@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 )
 
 // maxFlatEntries caps the list so that a flat view of a whole drive stays usable.
@@ -18,51 +20,76 @@ var maxFlatEntries = 200000 // a variable so tests can lower it
 
 // flatScan lists the files under root, recursively. Folders are walked but not listed;
 // links are not followed; hidden files and folders are skipped unless showHidden.
+// Since v1.25 the folders are read by up to dirReaders goroutines (fanout) and the
+// parts are joined in the order of a walk in name order (filepath.WalkDir), so the
+// list is the same as before. When the list reaches maxFlatEntries the reads stop;
+// with folders read in parallel, which files make the cut can then differ from a
+// walk one folder at a time.
 func (o *opCtx) flatScan(root string, showHidden bool) (list []entry, truncated bool) {
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if o.cancelled() {
-			return filepath.SkipAll
-		}
-		if err != nil || path == root {
-			return nil // unreadable folders are skipped silently
-		}
+	var count atomic.Int64
+	f := newFanout(dirReaders)
+	list = o.flatDir(root, root, showHidden, f, &count)
+	if len(list) >= maxFlatEntries {
+		list, truncated = list[:maxFlatEntries], true
+	}
+	return
+}
+
+// flatDir lists the files of dir and of its subfolders, in walk order.
+func (o *opCtx) flatDir(root, dir string, showHidden bool, f *fanout, count *atomic.Int64) []entry {
+	if o.cancelled() || count.Load() >= int64(maxFlatEntries) {
+		return nil
+	}
+	des, err := os.ReadDir(dir) // sorted by name, as WalkDir reads it
+	if err != nil {
+		return nil // unreadable folders are skipped silently
+	}
+	parts := make([][]entry, len(des))
+	var wg sync.WaitGroup
+	for i, d := range des {
 		info, ierr := d.Info()
 		if ierr != nil {
-			return nil
+			continue
 		}
+		path := filepath.Join(dir, d.Name())
 		attrs, winHidden := fileAttrs(info)
 		hidden := winHidden || strings.HasPrefix(d.Name(), ".")
 		if hidden && !showHidden {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
+			continue
 		}
 		if d.IsDir() {
-			return nil
+			f.run(&wg, func() { parts[i] = o.flatDir(root, path, showHidden, f, count) })
+			continue
 		}
 		isLink := d.Type()&(fs.ModeSymlink|fs.ModeIrregular) != 0
 		if isLink { // a link or junction to a folder is not a file
 			if st, err := os.Stat(path); err == nil && st.IsDir() {
-				return nil
+				continue
 			}
 		}
 		rel, rerr := filepath.Rel(root, path)
 		if rerr != nil {
-			return nil
+			continue
 		}
-		list = append(list, entry{name: rel, size: info.Size(), mod: info.ModTime(),
-			attrs: attrs, hidden: hidden, isLink: isLink})
+		parts[i] = []entry{{name: rel, size: info.Size(), mod: info.ModTime(),
+			attrs: attrs, hidden: hidden, isLink: isLink}}
 		if n := o.files.Add(1); n%500 == 0 {
-			o.cur.Store(filepath.Dir(path))
+			o.cur.Store(dir)
 		}
-		if len(list) >= maxFlatEntries {
-			truncated = true
-			return filepath.SkipAll
+		if count.Add(1) >= int64(maxFlatEntries) {
+			break
 		}
-		return nil
-	})
-	return
+	}
+	wg.Wait()
+	n := 0
+	for _, p := range parts {
+		n += len(p)
+	}
+	out := make([]entry, 0, n)
+	for _, p := range parts {
+		out = append(out, p...)
+	}
+	return out
 }
 
 // toggleFlat is Ctrl+B: build the flat view of the active panel's folder, or leave it.
