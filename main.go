@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.21"
+const version = "1.22"
 
 type FM struct {
 	app     *tview.Application
@@ -417,12 +417,20 @@ func (fm *FM) quickSearch(r rune) {
 
 func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 	if name, _ := fm.pages.GetFrontPage(); name != "main" {
+		if l, ok := ctrlLetter(ev); ok && l == 'L' { // v1.22: with a dialog open, only repaint
+			fm.app.Sync()
+			return nil
+		}
 		return ev
 	}
 	p := fm.active
 	if fm.notice != "" {
 		fm.notice = "" // shown until the next key
 		fm.updateStatus()
+	}
+	if l, ok := ctrlLetter(ev); ok && l == 'L' { // v1.22: everywhere, also in the tree and the pane
+		fm.fullRefresh()
+		return nil
 	}
 	if fm.queueHasFocus() && !paneGlobalKey(ev) { // v1.19: the pane of the queue (F8)
 		return fm.queueKeys(ev)
@@ -1074,6 +1082,34 @@ func (fm *FM) refreshAll() {
 	fm.left.reload()
 	fm.right.reload()
 	fm.updateStatus()
+}
+
+// fullRefresh (Ctrl+L, v1.22) reads everything again and redraws the whole screen:
+// gofm.ini, both panels (or the tree and the right panel), the folder totals, the
+// free space, then a full repaint of the terminal, which also repairs a screen
+// garbled by another program or by a resize. Marks, cursor and scroll are kept,
+// as with Alt+R; the operations in the queue go on.
+func (fm *FM) fullRefresh() {
+	fm.resetQuickSearch()
+	fm.reloadSettings()
+	if fm.tree != nil {
+		fm.tree.refresh()
+	}
+	for _, p := range []*Panel{fm.left, fm.right} {
+		p.resetSizes()
+		p.diskAt = time.Time{} // measure the free space again now, not after 2 s
+	}
+	if fm.tree != nil {
+		fm.right.reload()
+	} else {
+		fm.refreshAll()
+	}
+	fm.recolor()
+	if fm.notice == "" { // a gofm.ini error found by reloadSettings stays visible
+		fm.notice = "Refreshed: folders, settings and screen"
+	}
+	fm.updateStatus()
+	fm.app.Sync() // full repaint at the next draw
 }
 
 // ---------- actions ----------

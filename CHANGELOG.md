@@ -2,6 +2,11 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.22 — 2026-12-07
+
+- **Folders sorted by size**: with the size sort (Alt+O) every folder is measured in the background (its files and subfolders, at most three folders at a time) and takes its place among the folders by its total; the size column shows the total (`…` while measuring) and the folders move into place as the totals arrive, with the cursor staying on its item. Folders are still listed before files, and by name and by date they already followed the active sort. Leaving the size sort stops the measurements. Inside an archive the totals are known at once; drive and share lists and the flat view (files only) are not measured. Before, every folder counted as size 0 and stayed in name order.
+- **Ctrl+L** refreshes everything and redraws the whole screen: re-reads `gofm.ini`, both panels (or the tree and the right panel), the folder totals and the free space, then repaints the terminal from scratch (useful when the screen is garbled by another program or a resize). Marks, cursor and scroll position are kept, and copies in the queue go on. It works from the panels, the tree and the operations pane; with a dialog open it only repaints. Also in the key bar (`C+l Refresh`) and in the summary (Ctrl+F2).
+
 ## 1.21 — 2026-11-11
 
 - **Tree view (Ctrl+T) under hidden folders**: opening the tree from a folder under a hidden one (e.g. inside `AppData`) now reaches that folder. The hidden folders on the way are listed, dimmed like every hidden folder, even when hidden files are not shown; the other hidden folders still follow Alt+H. Before, the tree stopped at the last visible folder (the user folder) and the right panel moved there.

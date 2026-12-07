@@ -1,6 +1,6 @@
 # gofm — Documentazione di progetto e specifiche
 
-**Versione documentata:** 1.21 · **Data:** 11/11/2026 · **Licenza:** MIT, © 2026 rives
+**Versione documentata:** 1.22 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
 **Linguaggio:** Go (minimo 1.24; release compilate con **Go 1.27.3**) · **Piattaforma bersaglio:** Windows 64 bit x64 (su ARM tramite l'emulazione x64 di Windows 11; build ARM64 fino alla v1.18) · **Interfaccia:** inglese
 
 ---
@@ -80,7 +80,7 @@ Avvio:
 gofm.exe                        :: entrambi i pannelli nella cartella corrente
 gofm.exe C:\Progetti D:\Backup  :: pannello sinistro e destro
 gofm.exe \\nas                  :: un pannello sull'elenco delle share di \\nas
-gofm.exe -h | --help | /?       :: stampa "gofm 1.21 — usage: gofm [left_folder] [right_folder]"
+gofm.exe -h | --help | /?       :: stampa "gofm 1.22 — usage: gofm [left_folder] [right_folder]"
 ```
 
 Un argomento non valido (inesistente o non cartella) viene sostituito dalla cartella corrente.
@@ -110,7 +110,7 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Tasti cambiati (v1.12) | Ricerca **Alt+S → Alt+F7**; filtro **Alt+F → Ctrl+F7**; seleziona tutto/inverti **Ctrl+A** (tolti `*` e Alt+A); F8 non cancella più (solo **Canc**; dalla v1.19 apre il riquadro delle operazioni); **F4** editor; **Alt+D** inverte l'ordinamento; **Ctrl+F9** schemi di colori | Richieste dell'utente (v1.12). Le combinazioni Ctrl/Alt di un tasto funzione non assegnate non fanno nulla, così Ctrl+F7 non ricade mai su F7. `*` ora va alla ricerca digitando come ogni altro carattere (e non trova nulla). |
 | Ctrl+A | Nessuna selezione → **seleziona file e cartelle**; selezione presente → **inverte** | Scelta dell'utente (v1.12): come il vecchio `*` per la selezione completa, con l'inversione di Alt+A al posto della deselezione. |
 | Editor (F4) | **Notepad**, oppure `editor` in **`gofm.ini`** (v1.13), oppure il comando nella variabile **`GOFM_EDITOR`**, che prevale (percorso, eventualmente tra virgolette, più argomenti); avviato **staccato** dalla console (`DETACHED_PROCESS`), senza attenderlo | Scelta dell'utente (v1.12). Staccarlo impedisce che un programma da console (es. `code.cmd`) scriva sullo schermo di gofm; per lo stesso motivo gli editor da terminale non sono supportati. Le modifiche salvate compaiono con l'aggiornamento automatico. |
-| Ordinamento (v1.12) | **Alt+O** cambia tipo e riparte dal senso naturale (nome A→Z, dimensione e data dal più grande/recente); **Alt+D** inverte; titolo sempre con `sort: <tipo> ↑|↓` (↑ crescente, ↓ decrescente); cartelle sempre prima, `..` in cima | Scelta dell'utente (v1.12). La freccia indica il senso dei valori, non la posizione: ↑ = dal più piccolo/vecchio/A al più grande/recente/Z. |
+| Ordinamento (v1.12) | **Alt+O** cambia tipo e riparte dal senso naturale (nome A→Z, dimensione e data dal più grande/recente); **Alt+D** inverte; titolo sempre con `sort: <tipo> ↑|↓` (↑ crescente, ↓ decrescente); cartelle sempre prima, `..` in cima; le cartelle seguono lo stesso criterio (per dimensione con le misure ricorsive, v1.22, §6.42) | Scelta dell'utente (v1.12). La freccia indica il senso dei valori, non la posizione: ↑ = dal più piccolo/vecchio/A al più grande/recente/Z. |
 | Schemi di colori (v1.12) | Tre schemi: **navy** (principale, quello di sempre), **dark** (grigio neutro), **light** (chiaro); **Ctrl+F9** a rotazione; ricordato in `state.json` | Scelte dell'utente (v1.12). Ogni schema ha il proprio colore di selezione riservato (giallo `#FFE14D` nei due scuri, oro scuro `#986800` nel chiaro, perché il giallo su bianco è illeggibile) e rispetta le soglie WCAG: 4,5:1 per il testo, 3:1 per bordi e icone. Nel chiaro il rosso dell'audio/video è `#D80838` invece di `#CF222E`, per restare ad almeno 120 dal colore di selezione: valori trovati con una ricerca numerica sui vincoli. |
 | Conflitti in copia/spostamento (v1.12) | Dopo il conteggio, **una domanda per ogni file esistente**, anche dentro le cartelle unite, con dimensione e data delle due copie: **Skip** (predefinito), **Skip all**, **Overwrite**, **Overwrite all**, **Cancel**; gli altri file procedono comunque. Negli spostamenti i file saltati restano nella sorgente | Scelta dell'utente (v1.12). Le domande arrivano tutte **prima** di iniziare a copiare, così i lavoratori paralleli non vanno messi in pausa e un *Cancel* non lascia copie a metà. Il pulsante predefinito non sovrascrive mai. Fino alla v1.11 la domanda era unica e riguardava solo gli elementi di primo livello: dentro le cartelle unite i file venivano sovrascritti senza chiedere. L'estrazione dagli archivi mantiene la domanda unica. |
 | Cancellazione sulle unità di rete (v1.12) | Percorsi UNC e unità mappate: **cancellazione definitiva** (`removeTree`), con conferma esplicita (`PERMANENTLY`; pulsante predefinito `Cancel` nella v1.12, `Delete` dalla v1.13, impostabile); unità locali: Cestino | Richiesta dell'utente (v1.12). Le cartelle di rete non hanno Cestino: Windows le cancellerebbe comunque in modo definitivo, ma con un proprio avviso dopo la conferma di gofm; ora la conferma di gofm dice la verità prima. |
@@ -172,6 +172,8 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Colori programmi/multimediali (v1.19) | **Scambiati**: audio e video **verdi**, programmi **rossi** (navy e dark `#5AF78E` / `#FF6B6B`, light `#1A7F37` / `#D80838`) | Richiesta dell'utente: multimediali verdi. Un secondo verde distinto per i programmi non rispetta i vincoli (distanza ≥ 60 tra famiglie, contrasto ≥ 4,5:1): nello schema chiaro servirebbe un verde quasi nero (`#003000`). Lo scambio mantiene tutti i controlli dei test; scelta dell'utente fra le alternative. |
 | Versione nel riepilogo (v1.19) | Titolo ` gofm <versione> — Keys — Esc to close ` e prima riga `gofm <versione>` + indirizzo del repository; letta dalla costante `version`, quindi sempre aggiornata | Richiesta dell'utente (v1.19). Un test verifica che il CHANGELOG abbia la sezione della versione. |
 | Niente ARM64 (v1.19) | Si compila solo `gofm.exe` x64. Sui PC ARM Windows 11 lo esegue con l'emulazione x64 (Windows 10 su ARM no); lo script di installazione lo segnala | Richiesta dell'utente (v1.19). |
+| Cartelle per dimensione (v1.22) | Con l'ordinamento per dimensione **tutte le cartelle** dell'elenco vengono misurate in background (ricorsivamente, al massimo 3 alla volta) e si ordinano per totale, sempre prima dei file; si riposizionano man mano che arrivano le misure, con il cursore che resta sul suo elemento. Una cartella ancora in misura conta come la più piccola | Richiesta dell'utente (v1.22): l'ordinamento deve comprendere anche le cartelle, secondo il criterio attivo. Per nome e per data valeva già; per dimensione Windows dà 0 a ogni cartella, quindi serve la misura. Fra le alternative (misurare tutto, solo i dischi locali, solo le cartelle già misurate, lasciare per nome) l'utente ha scelto **misurare tutto**, sapendo che su alberi grandi o share lente il lavoro è pesante: lasciare l'ordinamento per dimensione lo interrompe. |
+| Ctrl+L (v1.22) | **Aggiornamento completo**: rilegge `gofm.ini`, entrambi i pannelli (o albero e pannello destro), i totali delle cartelle e lo spazio libero, poi **ridisegna tutto lo schermo** (`Application.Sync`). Alt+R resta com'era | Richiesta dell'utente (v1.22) di una funzione che aggiorni i dati e ridisegni la maschera; tasto scelto dall'utente fra Ctrl+L nuovo, Alt+R esteso o entrambi. Ctrl+L è il tasto tradizionale dei terminali per ridisegnare lo schermo ed era libero. |
 | Compressione SMB | **Non attivata** | `COPY_FILE_REQUEST_COMPRESSED_TRAFFIC` richiede Windows 11 / Server 2022 e un server che la supporti; su LAN veloce può rallentare. Possibile opzione futura per la VPN. |
 
 ---
@@ -230,8 +232,8 @@ Le colonne fisse sono separate da ` │ ` e scritte in `#7F8FB4`; il nome in `#D
 
 Primitiva propria (`keyBar`, `keybar.go`, v1.12). Sfondo della barra dello schema; per ogni voce il tasto (testo `keyFg` su `keyBg`, nello schema navy `#06122E` su `#2AB3C8`) seguito dall'etichetta, poi uno spazio; un carattere di margine a sinistra.
 
-- **Voci in ordine di priorità** (`keybarItems`, v1.18): `F4 Edit · F6 Move · Del Delete · F9 Zip · F12 Compare · Ctrl+A Select · Ctrl+O Copy · Ctrl+I Cut · Ctrl+P Paste · Ctrl+T Tree · Ctrl+K Prefix · Ctrl+R Caps · Ctrl+U Swap · Ctrl+B Flat · Alt+F7 Find · Ctrl+F7 Filter · Alt+U Extract · Alt+V Drives · Ctrl+F2 Keys · Alt+O Sort · Alt+D Reverse · Alt+H Hidden · Ctrl+F9 Colours · Alt+I Icons · Shift+X Drive X: · Alt+L Go to`; dalla v1.17 nella barra `Ctrl+` è scritto `C+` con la lettera minuscola.
-- **Adattamento alla larghezza** (`keybarLayout`): si aggiungono voci finché entrano; alla prima che non entra ci si ferma (niente voci successive più corte "infilate" dopo, per non cambiare l'ordine). Con le 27 voci della v1.19 (F8 Queue dopo F12 Compare): a 80 colonne entrano le prime 9 (fino a Ctrl+I Cut), a 120 le prime 14 (fino a Ctrl+U Swap), a 200 le prime 21 (fino ad Alt+O Sort); per tutte servono 266 colonne.
+- **Voci in ordine di priorità** (`keybarItems`, v1.18): `F4 Edit · F6 Move · Del Delete · F9 Zip · F12 Compare · Ctrl+A Select · Ctrl+O Copy · Ctrl+I Cut · Ctrl+P Paste · Ctrl+T Tree · Ctrl+K Prefix · Ctrl+R Caps · Ctrl+U Swap · Ctrl+B Flat · Alt+F7 Find · Ctrl+F7 Filter · Alt+U Extract · Alt+V Drives · Ctrl+F2 Keys · Alt+O Sort · Alt+D Reverse · Alt+H Hidden · Ctrl+F9 Colours · Alt+I Icons · Ctrl+L Refresh (v1.22) · Shift+X Drive X: · Alt+L Go to`; dalla v1.17 nella barra `Ctrl+` è scritto `C+` con la lettera minuscola.
+- **Adattamento alla larghezza** (`keybarLayout`): si aggiungono voci finché entrano; alla prima che non entra ci si ferma (niente voci successive più corte "infilate" dopo, per non cambiare l'ordine). Con le 28 voci della v1.22 (F8 Queue dopo F12 Compare dalla v1.19, Ctrl+L Refresh dopo Alt+I Icons dalla v1.22): a 80 colonne entrano le prime 9 (fino a Ctrl+I Cut), a 120 le prime 14 (fino a Ctrl+U Swap), a 200 le prime 21 (fino ad Alt+O Sort); per tutte servono 277 colonne.
 - **Mai mostrati**: F2, F3, F5, F7 (scelta dell'utente); dalla v1.16 F10 non ha più funzioni (F8 è tornato in uso nella v1.19: riquadro delle operazioni). Restano nel riepilogo Ctrl+F2.
 - **Clic del mouse** (`MouseHandler`): il clic sinistro su una voce costruisce l'evento del tasto (`tcell.NewEventKey`) e lo passa a `FM.keys`, esattamente come una pressione reale; il focus resta sul pannello. Shift+X è solo un'indicazione: il clic non fa nulla. Con una finestra di dialogo aperta il clic arriva alla finestra, non alla barra.
 
@@ -428,6 +430,7 @@ A ogni cambio di cartella riuscito su un percorso con lettera di unità, `lastDi
 | Ctrl+← | **solo nel pannello destro**: il pannello sinistro mostra lo stesso luogo; nel pannello sinistro non fa nulla |
 | Alt+E | come sopra, verso l'altro pannello in qualunque direzione |
 | Alt+R | aggiorna entrambi i pannelli, rimisura le cartelle selezionate e **rilegge `gofm.ini`** (v1.13, §6.33; l'aggiornamento dei pannelli è comunque automatico, §6.22) |
+| Ctrl+L | **aggiorna tutto e ridisegna lo schermo** (§6.42, v1.22): come Alt+R più spazio libero e ridisegno completo; funziona anche dall'albero e dal riquadro delle operazioni; con una finestra aperta ridisegna soltanto |
 | Alt+I | icone: glifi Nerd Font ↔ simboli semplici (§3.9); la scelta è ricordata |
 | Mouse | clic per selezionare e attivare un pannello; **doppio clic = Invio** (v1.18); clic su una voce della barra dei tasti = quel tasto (§3.3) |
 
@@ -477,7 +480,7 @@ Messaggio di sola lettura: `Archives are read-only here.\nUse F5 or Alt+U to ext
 |---|---|
 | Alt+F7 | Ricerca ricorsiva (solo su disco; Alt+S fino alla v1.11) |
 | Ctrl+F7 | Filtro del pannello (anche dentro archivi ed elenco share; Alt+F fino alla v1.11) |
-| Alt+O | Ordina: nome → dimensione → data, ripartendo dal senso naturale (nome ↑, dimensione e data ↓) |
+| Alt+O | Ordina: nome → dimensione → data, ripartendo dal senso naturale (nome ↑, dimensione e data ↓); le cartelle, sempre prima dei file, seguono lo stesso criterio (per dimensione vengono misurate, §6.42) |
 | Alt+D | Inverte il senso dell'ordinamento (v1.12); il titolo mostra `sort: <tipo> ↑` o `↓` |
 | Ctrl+F9 | Schema di colori successivo: navy → dark → light (§3.6) |
 | Alt+H | Mostra/nasconde file nascosti e di sistema e le share amministrative (`C$`, `ADMIN$`) |
@@ -698,7 +701,7 @@ Riquadro a tutto schermo, scorrevole, intitolato ` <nome> — Esc/F3 to close ` 
 - Una **cartella selezionata** mostra nella colonna dimensione il proprio **totale ricorsivo** (`…` durante la misurazione); smarcata torna `<DIR>`.
 - **File**: contano 1 e la loro dimensione.
 - **Cartelle**: alla marcatura parte una misurazione **ricorsiva in background**, al massimo **3 alla volta** (`sizeWorkers`, v1.17: le altre aspettano il loro turno; il posto si libera prima di avvisare l'interfaccia); i risultati che arrivano insieme causano **un solo** ridisegno (`renderSoon`) (`treeStats`: solo file regolari, i collegamenti non vengono seguiti, gli errori di permesso vengono ignorati). Finché non termina, la cartella non contribuisce al totale, che mostra ` · counting…`; all'arrivo del risultato riga e totale si aggiornano da soli.
-- Smarcando una cartella la sua misurazione viene **annullata**. Una cartella rimarcata riusa il risultato se è ancora in memoria.
+- Smarcando una cartella la sua misurazione viene **annullata** (non con l'ordinamento per dimensione, dove ogni cartella resta misurata: §6.42). Una cartella rimarcata riusa il risultato se è ancora in memoria.
 - Dentro un archivio la misura delle cartelle è immediata, calcolata dall'elenco delle voci in memoria (dimensioni non compresse).
 - Le misure in memoria vengono azzerate (e quelle in corso annullate) quando il pannello **cambia luogo** e con **Alt+R**; i ricaricamenti nello stesso luogo, compresi quelli automatici (§6.22), **le conservano** per non rimisurare di continuo. Dopo una copia o uno spostamento le marcature vengono comunque tolte.
 - Il risultato viene accettato solo se nel frattempo la misura non è stata sostituita: il controllo è sull'identità dell'oggetto `dirSize` nella mappa. Le misure di un elenco ormai abbandonato vengono quindi scartate.
@@ -832,7 +835,7 @@ Vedi §6.3, punti 5–8. In sintesi: `findConflicts` elenca i file della selezio
 
 ### 6.31 Ordinamento (v1.12)
 
-- `entryCmp(a, b, tipo, crescente)` (confronto a tre vie, v1.20; `entryLess` = `entryCmp < 0`): `..` prima, poi le cartelle, poi i file; dentro ciascun gruppo per tipo e senso; a parità di chiave per nome A→Z (senza maiuscole), sempre.
+- `entryCmp(a, b, tipo, crescente)` (confronto a tre vie, v1.20; `entryLess` = `entryCmp < 0`): `..` prima, poi le cartelle, poi i file; dentro ciascun gruppo per tipo e senso; a parità di chiave per nome A→Z (senza maiuscole), sempre. Per dimensione le cartelle si confrontano con `dsize`, il totale misurato (−1 durante la misura), dalla v1.22 (§6.42); prima con la dimensione del sistema (0 su Windows), quindi restavano per nome.
 - Senso iniziale a ogni Alt+O (`defaultAsc`): nome crescente, dimensione e data decrescenti (come fino alla v1.11). Alt+D lo inverte. Il senso è per pannello e non viene salvato.
 - Titolo: `sort: name ↑`, `sort: size ↓`, ecc., sempre presente (↑ crescente: A→Z, dal più piccolo, dal più vecchio; ↓ decrescente).
 
@@ -977,6 +980,23 @@ Due punti della valutazione dell'11/11/2026 (profilazione dei benchmark di `benc
 | Preparazione di F5 (10 000 file, metà già presenti) | 10,5 ms | invariato (77% del tempo in chiamate di sistema) |
 
 La memoria dell'ordinamento resta quella di prima (le nuove allocazioni sono solo gli indici, 4 byte per voce). La ricostruzione completa delle righe a ogni marcatura resta il costo maggiore sugli elenchi enormi (circa 220 ms stimati con 200 000 voci): il rimedio è la tabella "virtuale" (punto 1 della valutazione, non fatto).
+
+### 6.42 Cartelle ordinate per dimensione e aggiornamento completo (v1.22)
+
+**Cartelle per dimensione.**
+- `Panel.measuresAll()`: vero quando il pannello è ordinato per dimensione e mostra una cartella su disco o dentro un archivio (non l'elenco delle unità o delle share, non la vista piatta, che elenca solo file).
+- `measureFolders()` (chiamata da `load` dopo le misure delle cartelle marcate, e da `setMarks`, cioè dopo F12): con `measuresAll` avvia `ensureSize` per **ogni** cartella dell'elenco, con lo stesso meccanismo delle cartelle marcate (§6.18: misura ricorsiva `treeStats` in background, al massimo `sizeWorkers` = 3 alla volta, risultato accettato solo se l'oggetto `dirSize` è ancora nella mappa). Altrimenti **annulla e dimentica** le misure delle cartelle non marcate: lasciare l'ordinamento per dimensione ferma le visite su un disco lento. Restituisce vero se qualche totale è già noto (dentro un archivio la misura è immediata, dalle voci in memoria): allora `load` riordina subito, prima di disegnare.
+- `sortEntries`: con l'ordinamento per dimensione imposta per ogni cartella `entry.dsize = folderSize(e)` (totale misurato, **−1** se non ancora misurata). `entryCmp` confronta `dsize` fra cartelle e `size` fra file; le cartelle restano sempre prima dei file. Una cartella in misura è quindi la più piccola: in fondo alle cartelle con il senso decrescente (predefinito), in cima con quello crescente.
+- Quando arriva un totale e `measuresAll` è vero, `resortSoon()` (come `renderSoon`: un solo riordino per una raffica di risultati) chiama `resort()`: riordina `p.entries` (escluso `..`) senza rileggere la cartella, ridisegna, ripristina lo scorrimento e rimette il cursore **sullo stesso nome**. Le marcature sono per nome e restano.
+- Colonna della dimensione: con `measuresAll` ogni cartella mostra `…` durante la misura e poi il totale (prima solo le marcate); anche la barra di stato mostra il totale della cartella sotto il cursore.
+- `dropSize` (smarcatura) non annulla nulla con `measuresAll`: il totale serve all'ordinamento.
+- Le misure restano legate al luogo (`sizesLoc`, §6.18): le riletture automatiche le conservano, il cambio di cartella, Alt+R e Ctrl+L le rifanno. Inizio di una copia o di uno spostamento: `resetSizes` della sorgente come prima, poi la rilettura misura di nuovo.
+
+**Ctrl+L (`FM.fullRefresh`).**
+- Intercettato in `FM.keys` **prima** del riquadro delle operazioni e dell'albero, quindi vale ovunque sulla pagina principale. Con una finestra di dialogo aperta (pagina in primo piano diversa da `main`) fa **solo** `Application.Sync()` e non tocca i dati, così una domanda in corso non cambia sotto gli occhi.
+- Passi: ricerca digitando azzerata; `reloadSettings` (come Alt+R: solo le chiavi cambiate nel file); con l'albero aperto `tree.refresh()` (rami aperti e cursore conservati); per i due pannelli `resetSizes` (misure rifatte) e `diskAt` azzerato (spazio libero rimisurato subito, senza l'attesa di 2 s); rilettura dei due pannelli (`refreshAll`; con l'albero solo il pannello destro), che rilegge anche l'elenco delle unità e, in vista piatta, l'albero dei file; `recolor()`; avviso `Refreshed: folders, settings and screen` (se `reloadSettings` ha segnalato un errore di `gofm.ini`, resta quello); `Application.Sync()`: al disegno successivo tview fa ridisegnare al terminale **ogni** cella, il che ripara uno schermo sporcato da un altro programma o da un ridimensionamento.
+- Marcature, cursore, scorrimento, filtro, ordinamento e vista piatta restano; le operazioni in coda continuano.
+- Barra dei tasti: `C+l Refresh` dopo `Alt+I Icons`; riepilogo Ctrl+F2: sezione *View*.
 
 ---
 
@@ -1247,6 +1267,7 @@ Dalla v1.20 la suite gira anche su **Windows 11** (Go 1.27.3); dalla v1.21 passa
 | Tasti | Ctrl+lettera nelle due codifiche, Ctrl+H/I/M, Backspace/Tab/Invio non scambiati, AltGr escluso, Alt+lettera |
 | Selezione | `treeStats` (file regolari e byte, ricorsivo), `plural` |
 | Confronto | `onlyOnOneSide`: cartelle e `..` ignorate, maiuscole indifferenti e distinte, cartella identica senza differenze |
+| v1.22 | `TestFolderSortBySize` (cartelle con 10, 1000, 100 e 0 byte e due file: per nome nessuna misura; Alt+O → dimensione: 4 cartelle misurate, ordine `b,c,a,d` prima dei file, colonna `1000 B`/`0 B`; Alt+D crescente subito `d,a,c,b`; marcare e smarcare conserva il totale; Alt+O → data: totali dimenticati, colonna `<DIR>`); `TestResortKeepsCursor` (cartelle senza totali per nome con `…`, poi i totali: riordino con il cursore sullo stesso elemento e `..` in cima); `TestFolderSortBySizeArchive` (ZIP con cartelle di 10, 500 e 1 200 byte: ordine immediato all'apertura; vista piatta ed elenco delle unità non misurano); `TestFullRefresh` (Ctrl+L: avviso, cartella marcata rimisurata con il file aggiunto, nuovo file elencato, marcature e cursore conservati; con una finestra aperta solo ridisegno; dall'albero); `TestFullRefreshFromPane` (Ctrl+L dal riquadro con una copia in corso, che continua); `TestKeysV122`. Aggiornati `TestSortKeysSameOrder` e `TestSortPointersSameOrder` (per dimensione le cartelle usano il totale, −1 senza misure). Race detector superato (anche 10 ripetizioni dei test nuovi) |
 | v1.21 | `TestTreeHiddenAncestor` (Ctrl+T da `a/.hid/inner`: albero e pannello destro su `inner`, `.hid` elencata come nascosta, `.other` no, `b` sì; Ctrl+T di nuovo: i due pannelli su `inner`); `TestTreeRevealReadsBranchAgain` (ramo `a` già letto senza `.hid`: `reveal` di `inner` lo rilegge; Alt+R conserva il percorso; cartella mancante: cursore sull'antenato più vicino); `TestTreeShortNames` (solo Windows, `v121_windows_test.go`: `longName` del nome corto = nome lungo, percorso inesistente invariato, Ctrl+T da un nome corto: albero e pannello destro sul nome lungo; saltato se il volume non ha nomi corti). I tre test falliscono con l'albero della v1.20. Correzioni ai test per la CI in §11 ("CI"); `visibleTempDir` per i test che aprono l'albero. Suite completa su Windows 11 e, con `-race`, su Ubuntu 24.04 (WSL) |
 | v1.20 | `TestSortPointersSameOrder` (5 000 voci con molte chiavi uguali, nomi che differiscono solo per le maiuscole, cartelle e `..`; 3 tipi × 2 sensi: voci identiche, campo per campo, all'ordinamento stabile con `sort.SliceStable` ed `entryLess`); `TestEscapeName` (nomi senza `[`, con `[`, tag di colore, `[[`, CJK: stesso risultato di `tview.Escape`). Benchmark in `bench_test.go` (§6.41) |
 | v1.19 | `TestColoursSwapped` (multimediali e programmi nei tre schemi); `TestHelpVersion` (versione nel testo e nel titolo del riepilogo, sezione del CHANGELOG); `TestNoARMBuild` (script di pacchetto, workflow e script di installazione senza build ARM64); `TestPaneHeight`; `TestQueueSequential` (due copie reali rallentate: marcature tolte subito, avviso `Queued:`, riquadro visibile senza finestre, cursore del pannello che si muove durante la copia, lista `2. … queued`, seconda copia partita solo dopo la fine della prima, riquadro chiuso, `Done:`); `TestQueueQuestionsAtStart` (seconda copia dello stesso file: la domanda arriva alla sua partenza, con `Waiting for your answer` nel riquadro; Esc a una domanda fa partire l'operazione successiva); `TestQueuePane` (F8 senza operazioni, tre copie, altezza, focus sulla lista, lettere non alla ricerca, Remove della seconda, Pause → Resume e nessun file copiato in pausa, Cancel in pausa, partenza della terza, Esc ai pannelli, la rimossa non copia nulla); `TestQuitWithQueue` (Ctrl+W chiede, Cancel resta, Quit annulla ed esce); `TestPaneGlobalKeys` (Ctrl+F2 e Alt+Q dal riquadro, focus restituito al riquadro, poi al pannello alla chiusura). Tolto `TestPauseButton` (finestra modale non più usata). `runUI` non richiama `Stop` se il programma è già uscito (race con `Run`); i test di copia e incolla esistenti aspettano anche la coda vuota (prima aspettavano la chiusura della finestra di avanzamento). Race detector superato, anche con 15 ripetizioni dei test della coda |
@@ -1322,6 +1343,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - Coda (v1.19): le domande delle operazioni sono modali, quindi mentre una è aperta non si può mettere in coda altro; nessun blocco dei file coinvolti; le operazioni fuori coda (cancellazione, ZIP, estrazione) possono girare insieme a una copia della coda.
 - **Shift+lettera = unità**: la ricerca digitando funziona solo con le minuscole, e con il **Blocco Maiuscole attivo** ogni lettera cambia unità (limite del terminale, scelta consapevole).
 - Nessuna richiesta di credenziali per le share.
+- Ordinamento per dimensione (v1.22): misura ricorsiva di tutte le cartelle dell'elenco; su alberi grandi o share lente richiede tempo e tiene occupato il disco, e le cartelle cambiano posto mentre si naviga (il cursore segue il suo elemento). Le cartelle in misura contano come le più piccole.
 - Vista piatta: limite di 200 000 file; le modifiche esterne nelle sottocartelle compaiono solo con Alt+R.
 - Eseguibili **non firmati**: alcuni antivirus (es. Defender, rilevazioni `!ml`) possono segnalarli come falsi positivi; la firma del codice non è ancora attiva.
 - Ricostruzione completa delle righe a ogni marcatura: circa 250 ms con 200 000 voci (vista piatta) fino alla v1.19, circa 220 ms stimati dalla v1.20; rimedio possibile con una tabella "virtuale" che costruisce solo le righe visibili (non fatto).
@@ -1340,6 +1362,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - `go.sum` costruito con un metodo verificato ma senza accesso a `sum.golang.org` (§9.2): la prima compilazione su una macchina normale, o la CI, lo confermano.
 
 **Non verificato su Windows reale** (logica testata solo dove è portabile):
+- v1.22: Ctrl+L in Windows Terminal e nella console classica (decodifica del tasto e ridisegno completo); ordinamento per dimensione su una cartella grande e su una share (tempo delle misure, cartelle che si riposizionano mentre si naviga);
 - v1.21: albero sotto `AppData` e da un percorso con nomi corti (`C:\PROGRA~1`) in Windows Terminal (logica provata con i test su Windows 11);
 - v1.20: nessun cambiamento visibile da provare a schermo; benchmark e test eseguiti su Windows 11;
 - v1.19: avviso dello script di installazione su un PC ARM e avvio di `gofm.exe` in emulazione x64. **Verificati dall'utente su Windows il 05/11/2026**, tutti superati: riquadro delle operazioni in Windows Terminal e nella console classica (ridisegno durante la navigazione, clic sui pulsanti Pause/Cancel/Remove), pausa durante una copia grande, due copie in coda verso una share, Ctrl+W con una copia in corso;
@@ -1367,6 +1390,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 |---|---|
 | 1.0 | Doppio pannello, operazioni di base, Cestino, ZIP, ricerca, filtro, anteprima; interfaccia in italiano |
 | 1.1 | Frecce ←/→, interfaccia in inglese, anteprima ed estrazione 7z |
+| 1.22 | **Cartelle ordinate per dimensione** (misura in background di tutte le cartelle, riordino man mano, cursore sul suo elemento; per nome e per data valeva già); **Ctrl+L** aggiorna tutto e ridisegna lo schermo |
 | 1.21 | **Albero (Ctrl+T)** sotto le cartelle nascoste (cartelle nascoste sul percorso elencate, attenuate) e da percorsi con **nomi corti 8.3** (convertiti nei nomi lunghi); **CI** di nuovo verde: a capo LF con `.gitattributes` (build riproducibile anche da un clone su Windows), test indipendenti dalla cartella temporanea e senza data race |
 | 1.20 | **Prestazioni**: ordinamento per indici con permutazione sul posto (200 000 voci per nome 145 → 62 ms, per dimensione 126 → 47 ms, stesso ordine, nessuna memoria in più); testo delle righe di pannelli e albero senza l'espressione regolare di `tview.Escape` per i nomi senza `[` (render di 20 000 righe 27 → 22 ms); misure su Windows |
 | 1.19 | **Riquadro delle operazioni** in basso con **coda**: copia, spostamento e incolla una alla volta mentre i pannelli restano utilizzabili, domande alla partenza; **F8** sul riquadro (Pause/Resume, Cancel, Remove); conferma all'uscita con operazioni; colori **multimediali verdi e programmi rossi**; **versione** nel riepilogo Ctrl+F2; **niente build ARM64** |
@@ -1392,7 +1416,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 
 ## 13. Prompt per rigenerare il programma
 
-Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.21. Le stringhe dell'interfaccia sono indicate testualmente.
+Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.22. Le stringhe dell'interfaccia sono indicate testualmente.
 
 ````text
 Crea "gofm", un file manager a doppio pannello per il terminale di Windows, in Go (go.mod:
@@ -1403,10 +1427,10 @@ golang.org/x/text (charmap CP437/850/852/858/866 e Windows1252, unicode UTF-16),
 github.com/rivo/uniseg e github.com/bodgit/sevenzip v1.6 (7z in sola lettura).
 Interfaccia interamente in INGLESE. Deve compilare e girare anche su Linux per i test
 (file sys_windows.go e sys_other.go con build tag). Scrivi test unitari per tutta la
-logica portabile. Versione "1.21".
+logica portabile. Versione "1.22".
 
 AVVIO: gofm [left_folder] [right_folder]; -h/--help//? stampa
-"gofm 1.21 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
+"gofm 1.22 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
 Un argomento \\server apre l'elenco share.
 MEMORIA (state.go): stato JSON {version:1, left, right, active "left"|"right", driveDirs
 {lettera: cartella}, basicIcons bool omitempty, colorScheme "dark"|"light" omitempty} in state.json NELLA CARTELLA DELL'ESEGUIBILE
@@ -1502,7 +1526,13 @@ dimensione leggibile (B, KB, MB… base 1024, una cifra decimale).
 Data: "02/01 15:04" se dell'anno corrente, altrimenti "02/01/2006"; vuota se sconosciuta.
 Colori: vedi SCHEMI; tutta la riga usa il colore dell'elemento. Ordinamento (entryCmp a tre vie; entryLess = entryCmp < 0): ".."
 in cima, cartelle prima, poi per tipo (nome senza maiuscole | dimensione | data) nel senso del
-pannello (sortAsc), a parità per nome A→Z. ALT+O cambia tipo nome→dimensione→data e riparte
+pannello (sortAsc), a parità per nome A→Z. Per dimensione le cartelle usano entry.dsize, il
+totale ricorsivo misurato (-1 se non ancora misurato): con l'ordinamento per dimensione su una
+cartella su disco o in un archivio (non unità, share, vista piatta) TUTTE le cartelle vengono
+misurate come le marcate (ensureSize, 3 alla volta), colonna "…" poi il totale; all'arrivo di
+un totale resortSoon (un riordino per raffica) riordina p.entries senza rileggere, cursore
+sullo stesso nome, scorrimento conservato; smarcare non annulla la misura; lasciando
+l'ordinamento per dimensione le misure delle cartelle non marcate si annullano e si dimenticano. ALT+O cambia tipo nome→dimensione→data e riparte
 dal senso naturale (nome crescente, dimensione e data decrescenti); ALT+D inverte il senso;
 freccia ↑ crescente, ↓ decrescente.
 Barra di stato (statusbar.go, Box con Draw che legge lo stato corrente; sfondo barBg,
@@ -1518,7 +1548,7 @@ spazio dopo ogni voce, tasto (keyFg su keyBg) + etichetta (text su barBg) per le
 ordine di priorità finché entrano (alla prima che non entra si ferma): F4 Edit, F6 Move,
 Del Delete, F9 Zip, F12 Compare, F8 Queue, Ctrl+A Select, Ctrl+O Copy, Ctrl+I Cut, Ctrl+P Paste, Ctrl+T Tree, Ctrl+K Prefix, Ctrl+R Caps, Ctrl+U Swap, Ctrl+B Flat, Alt+F7 Find, Ctrl+F7 Filter,
 Alt+U Extract, Alt+V Drives, Ctrl+F2 Keys, Alt+O Sort, Alt+D Reverse, Alt+H Hidden, Ctrl+F9
-Colours, Alt+I Icons, Shift+X Drive X:, Alt+L Go to. MAI F2, F3, F5, F7 (F10 non fa nulla). Ogni voce ha
+Colours, Alt+I Icons, Ctrl+L Refresh, Shift+X Drive X:, Alt+L Go to. MAI F2, F3, F5, F7 (F10 non fa nulla). Ogni voce ha
 una funzione che costruisce l'evento del tasto (tcell.NewEventKey); MouseHandler: clic
 sinistro su una voce -> FM.keys(evento), senza spostare il focus; Shift+X non è cliccabile.
 
@@ -1536,7 +1566,7 @@ TASTI (cattura a livello di Application, solo quando la pagina in primo piano è
   vanno alla ricerca digitando.
 - Ctrl+lettera: CTRL+B = vista piatta; CTRL+A = se nulla è marcato marca tutti gli elementi
   elencati (file e cartelle, mai "..", unità, share) e avvia la misura delle cartelle,
-  altrimenti inverte la marcatura; CTRL+T = vista ad albero; CTRL+K = prefisso; CTRL+R = iniziali maiuscole; CTRL+U = scambio dei pannelli; CTRL+O copia e CTRL+I taglia negli appunti di gofm, CTRL+P incolla; CTRL+W esce; le altre non fanno nulla (Ctrl+C non deve chiudere l'app). Riconosci DUE codifiche di tcell: KeyCtrlA..Z con ModCtrl, e
+  altrimenti inverte la marcatura; CTRL+T = vista ad albero; CTRL+K = prefisso; CTRL+R = iniziali maiuscole; CTRL+U = scambio dei pannelli; CTRL+L (anche dall'albero e dal riquadro; con una finestra aperta solo Application.Sync) = aggiornamento completo: reloadSettings, albero rifatto, resetSizes e diskAt azzerato nei due pannelli, rilettura, recolor, avviso "Refreshed: folders, settings and screen" (se non c'è già un errore di gofm.ini), Application.Sync; CTRL+O copia e CTRL+I taglia negli appunti di gofm, CTRL+P incolla; CTRL+W esce; le altre non fanno nulla (Ctrl+C non deve chiudere l'app). Riconosci DUE codifiche di tcell: KeyCtrlA..Z con ModCtrl, e
   Key('A'..'Z') con ModCtrl (win32-input-mode di Windows Terminal). Escludi Ctrl+Alt (AltGr).
 - Tasti funzione con Ctrl/Alt (KeyF1..KeyF64 con ModCtrl e/o ModAlt), controllati PRIMA dei
   tasti funzione semplici: ALT+F7 ricerca, CTRL+F7 filtro, CTRL+F2 riepilogo dei tasti,
@@ -1591,7 +1621,7 @@ sempre. Il risultato fa ridisegnare la riga e il totale sul bordo.
   PgDn Home End, →, ←, Backspace, Enter, Tab / Shift+Tab, Ctrl+→, Ctrl+←, Alt+E, Alt+L, Alt+V,
   Shift+letter, Mouse click), Search and selection (a–z 0–9 …, Space / Ins, Ctrl+A, Esc,
   Alt+F7, Ctrl+F7), Files (F2, F3, F4, F5, F6, F7, Del, F9, Alt+U, F12), View (Ctrl+B, Alt+O,
-  Alt+D, Alt+H, Alt+R, Alt+I, Ctrl+F9), Program (Ctrl+F2, Ctrl+W / Alt+Q). Un test verifica che
+  Alt+D, Alt+H, Alt+R, Ctrl+L, Alt+I, Ctrl+F9), Program (Ctrl+F2, Ctrl+W / Alt+Q). Un test verifica che
   ogni voce della barra tasti compaia nel riepilogo.
 - ALBERO (tree.go, Ctrl+T): rifiutato (finestra "Tree") dentro un archivio ("The tree is not
   available inside an archive:\nleave it first (←)."), nella vista piatta ("…in the flat

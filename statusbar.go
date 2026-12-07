@@ -50,7 +50,7 @@ func (fm *FM) statusFieldsFor(p *Panel) statusFields {
 	case e.isDrive, e.isShare:
 	case e.isDir:
 		f.size = "<DIR>"
-		if ds, ok := p.sizes[p.fullPath(e.name)]; ok && ds.done && p.marked[e.name] {
+		if ds, ok := p.sizes[p.fullPath(e.name)]; ok && ds.done && (p.marked[e.name] || p.measuresAll()) {
 			f.size = humanSize(ds.size)
 		}
 	default:

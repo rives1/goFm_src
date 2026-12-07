@@ -136,8 +136,12 @@ func TestSortKeysSameOrder(t *testing.T) {
 		byName := func() bool { return strings.ToLower(a.name) < strings.ToLower(b.name) }
 		switch mode {
 		case sortSize:
-			if a.size != b.size {
-				return (a.size < b.size) == asc
+			as, bs := a.size, b.size
+			if a.isDir { // v1.22: folders by their measured total; none measured here
+				as, bs = -1, -1
+			}
+			if as != bs {
+				return (as < bs) == asc
 			}
 		case sortDate:
 			if !a.mod.Equal(b.mod) {

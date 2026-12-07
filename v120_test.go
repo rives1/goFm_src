@@ -38,6 +38,9 @@ func TestSortPointersSameOrder(t *testing.T) {
 			p.sortEntries(a)
 			for i := range b {
 				b[i].lower()
+				if mode == sortSize && b[i].isDir {
+					b[i].dsize = -1 // v1.22: folder not measured (the panel has no totals)
+				}
 			}
 			sort.SliceStable(b, func(i, j int) bool { return entryLess(&b[i], &b[j], mode, asc) })
 			for i := range a {

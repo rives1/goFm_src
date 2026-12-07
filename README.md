@@ -116,10 +116,11 @@ uses a function key, **Alt+letter**, **Ctrl+letter**, or **Shift+letter** (drive
 | Alt+L | go to a path: `C:\x`, `%USERPROFILE%`, `~`, `\\server` (share list), `\\server\share\dir` |
 | Alt+V | drive list: local, network, removable (USB) and CD/DVD drives each have their own icon and label |
 | Alt+E | show the same location in the other panel (either direction) |
-| Alt+O | sort by name → size → date (names start A→Z, sizes and dates largest/newest first) |
+| Alt+O | sort by name → size → date (names start A→Z, sizes and dates largest/newest first); folders stay before files and follow the same order — by size every folder is measured in the background (see *Sorting folders by size*) |
 | Alt+D | reverse the sort direction; the title shows e.g. `sort: name ↑` (↑ ascending, ↓ descending) |
 | Alt+H | show/hide hidden and system files (and administrative shares such as `C$`) |
 | Alt+R | refresh by hand (panels also refresh automatically), re-measure marked folders and **re-read `gofm.ini`** |
+| Ctrl+L | **refresh everything and redraw the whole screen**: like Alt+R, plus free space and a full repaint of the terminal (fixes a garbled screen); with a dialog open it only repaints |
 | Alt+I | icons: Nerd Font icons ↔ basic symbols (remembered) |
 | Ctrl+F9 | next colour scheme: **navy** (default) → **dark** → **light** (remembered) |
 | Ctrl+F2 | summary of all the keys |
@@ -286,6 +287,12 @@ Compress, extract (also F5 inside an archive), delete and the other operations a
 ## Scroll bar
 
 When a list is longer than its panel (or the tree), a **scroll bar** appears on the right border: the thumb's length is the visible part of the list, its position the place of the visible rows. **Click** on the right border, or **drag** along it, to jump to that point of the list.
+
+## Sorting folders by size
+
+Folders are always listed before files, and they follow the active sort too: by name, by date (their modification date) and by size. A folder has no size of its own, so **with the size sort gofm measures every folder** of the listing in the background — all its files and subfolders, at most three folders at a time — and the size column shows each total (`…` while measuring). The folders move into place as the totals arrive; the cursor stays on its item. A folder still being measured counts as the smallest. The totals are kept while you stay in the folder (also after an automatic refresh); Alt+R or Ctrl+L measure them again, and leaving the size sort stops the measurements. Inside an archive the totals are immediate; drive and share lists and the flat view (which lists files only) are not measured.
+
+On a very large folder tree or a slow network share the measurements take time and keep the disk busy: switch to the name or date sort to stop them.
 
 ## Automatic refresh
 

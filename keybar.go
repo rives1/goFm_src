@@ -55,6 +55,7 @@ var keybarItems = []keyItem{
 	{"Alt+H", "Hidden", altKey('h')},
 	{"Ctrl+F9", "Colours", fkey(tcell.KeyF9, tcell.ModCtrl)},
 	{"Alt+I", "Icons", altKey('i')},
+	{"Ctrl+L", "Refresh", fkey(tcell.KeyCtrlL, tcell.ModCtrl)},
 	{"Shift+X", "Drive X:", nil},
 	{"Alt+L", "Go to", altKey('l')},
 }

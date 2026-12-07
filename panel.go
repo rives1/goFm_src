@@ -29,9 +29,12 @@ type entry struct {
 	inArchive bool      // an item inside a .zip/.7z being browsed
 	hidden    bool
 	size      int64
-	mod       time.Time
-	attrs     string
-	remark    string
+	// dsize is the sort key of a folder when sorting by size (v1.22): its measured
+	// recursive total, or -1 while it is being measured. Files use size.
+	dsize  int64
+	mod    time.Time
+	attrs  string
+	remark string
 
 	// Computed once and kept with the entry (v1.17), instead of at every comparison
 	// or every drawn row: lower-case name for sorting and quick search, file family.
@@ -127,6 +130,7 @@ type Panel struct {
 	diskBusy  bool
 
 	renderQueued bool // a render is already queued (renderSoon)
+	resortQueued bool // a sort is already queued (resortSoon, v1.22)
 
 	tot panelTotals // totals shown at every frame, computed once per change (v1.17)
 }
@@ -322,6 +326,13 @@ func (p *Panel) load(selectName string) error {
 			p.ensureSize(e)
 		}
 	}
+	if p.measureFolders() { // totals already known: sort with them before drawing
+		sorted := list
+		if len(sorted) > 0 && sorted[0].isUp {
+			sorted = sorted[1:]
+		}
+		p.sortEntries(sorted)
+	}
 	defer p.fm.syncWatches()
 	defer p.updateDisk()
 	defer p.fm.saveState()
@@ -386,9 +397,13 @@ func (p *Panel) followTree(moved bool) {
 // place once each, in place (cycle by cycle, no second copy of the listing).
 func (p *Panel) sortEntries(list []entry) {
 	idx := make([]int32, len(list))
+	bySize := p.sortMode == sortSize
 	for i := range list {
 		list[i].lower() // one lower-case copy per entry, not two per comparison
 		idx[i] = int32(i)
+		if bySize && list[i].isDir {
+			list[i].dsize = p.folderSize(list[i])
+		}
 	}
 	mode, asc := p.sortMode, p.sortAsc
 	slices.SortStableFunc(idx, func(i, j int32) int { return entryCmp(&list[i], &list[j], mode, asc) })
@@ -415,7 +430,9 @@ func (p *Panel) sortEntries(list []entry) {
 func entryLess(a, b *entry, mode int, asc bool) bool { return entryCmp(a, b, mode, asc) < 0 }
 
 // entryCmp orders two entries: ".." first, then folders, then files; inside each
-// group by the sort type and direction; equal keys by name, always A→Z.
+// group by the sort type and direction; equal keys by name, always A→Z. By size,
+// folders compare their recursive totals (dsize, v1.22); a folder still being
+// measured counts as smaller than any measured one.
 func entryCmp(a, b *entry, mode int, asc bool) int {
 	if a.isUp != b.isUp {
 		if a.isUp {
@@ -432,7 +449,11 @@ func entryCmp(a, b *entry, mode int, asc bool) int {
 	var c int
 	switch mode {
 	case sortSize:
-		c = cmp.Compare(a.size, b.size)
+		if a.isDir { // both folders: measured totals (v1.22), -1 while measuring
+			c = cmp.Compare(a.dsize, b.dsize)
+		} else {
+			c = cmp.Compare(a.size, b.size)
+		}
 	case sortDate:
 		c = a.mod.Compare(b.mod)
 	default:
@@ -469,7 +490,8 @@ func (p *Panel) render() {
 	row, _ := t.GetSelection()
 	rowOff, colOff := t.GetOffset()
 	t.Clear()
-	nameW := 0 // 0 = no limit (width not known yet)
+	measureAll := p.measuresAll() // folders show their totals when sorted by size
+	nameW := 0                    // 0 = no limit (width not known yet)
 	if p.width > 0 {
 		nameW = max(6, p.width-leadW-sizeColW-dateColW-2)
 	}
@@ -498,7 +520,7 @@ func (p *Panel) render() {
 			size = "SHARE"
 		case e.isDir:
 			size = "<DIR>"
-			if p.marked[e.name] { // marked folder: recursive total, "…" while measuring
+			if p.marked[e.name] || measureAll { // recursive total, "…" while measuring
 				size = "…"
 				if ds, ok := p.sizes[p.fullPath(e.name)]; ok && ds.done {
 					size = humanSize(ds.size)
@@ -863,6 +885,7 @@ func (p *Panel) setMarks(names []string) {
 	for _, n := range names {
 		p.marked[n] = true
 	}
+	p.measureFolders() // sorted by size: measure the folders again (v1.22)
 	p.render()
 }
 
@@ -981,6 +1004,9 @@ func (p *Panel) resetSizes() {
 
 // dropSize forgets a folder that has been unmarked, stopping its measurement.
 func (p *Panel) dropSize(e entry) {
+	if p.measuresAll() {
+		return // sorted by size: every folder keeps its total (v1.22)
+	}
 	key := p.fullPath(e.name)
 	if ds, ok := p.sizes[key]; ok {
 		ds.o.cancel.Store(true)
@@ -1023,12 +1049,101 @@ func (p *Panel) ensureSize(e entry) {
 			return
 		}
 		p.fm.app.QueueUpdateDraw(func() {
-			if p.sizes[key] == ds { // still marked, same listing
+			if p.sizes[key] == ds { // still marked (or sorted by size), same listing
 				ds.files, ds.size, ds.done = files, size, true
-				p.renderSoon() // size column and top-border total
+				if p.measuresAll() {
+					p.resortSoon() // the folder takes its place by size (v1.22)
+				} else {
+					p.renderSoon() // size column and top-border total
+				}
 			}
 		})
 	}()
+}
+
+// measuresAll reports whether every folder of the listing is measured: the panel is
+// sorted by size and shows a folder on disk or inside an archive (v1.22). Drive and
+// share lists have no sizes; the flat view lists files only.
+func (p *Panel) measuresAll() bool {
+	return p.sortMode == sortSize && !p.flat && (p.arch != nil || p.onDisk())
+}
+
+// measureFolders starts measuring every folder of the listing when sorted by size;
+// otherwise it stops and forgets the totals of folders that are not marked, so that
+// leaving the size sort does not leave walks running on a slow disk. It reports
+// whether some total is already known (inside an archive they are immediate), so
+// the caller can sort again at once.
+func (p *Panel) measureFolders() (known bool) {
+	if p.measuresAll() {
+		for _, e := range p.entries {
+			p.ensureSize(e)
+			if e.isDir && !e.isUp && p.folderSize(e) >= 0 {
+				known = true
+			}
+		}
+		return known
+	}
+	for _, e := range p.entries {
+		if e.isDir && !p.marked[e.name] {
+			key := p.fullPath(e.name)
+			if ds, ok := p.sizes[key]; ok {
+				ds.o.cancel.Store(true)
+				delete(p.sizes, key)
+			}
+		}
+	}
+	return false
+}
+
+// folderSize is the sort key of a folder by size: its measured total, -1 while
+// the measurement is running or has not started.
+func (p *Panel) folderSize(e entry) int64 {
+	if ds, ok := p.sizes[p.fullPath(e.name)]; ok && ds.done {
+		return ds.size
+	}
+	return -1
+}
+
+// resortSoon sorts the listing again once for a burst of folder totals (v1.22),
+// keeping the cursor on the same item and the marks; like renderSoon, results that
+// arrive together cause one sort.
+func (p *Panel) resortSoon() {
+	if p.resortQueued {
+		return
+	}
+	p.resortQueued = true
+	go p.fm.app.QueueUpdateDraw(func() {
+		p.resortQueued = false
+		if !p.measuresAll() {
+			p.render()
+			p.fm.updateStatus()
+			return
+		}
+		p.resort()
+	})
+}
+
+// resort sorts the entries again without reading the folder.
+func (p *Panel) resort() {
+	name := ""
+	if e := p.current(); e != nil {
+		name = e.name
+	}
+	rowOff, colOff := p.table.GetOffset()
+	list := p.entries
+	if len(list) > 0 && list[0].isUp {
+		list = list[1:]
+	}
+	p.sortEntries(list)
+	p.render()
+	p.table.SetOffset(rowOff, colOff)
+	for i, e := range p.entries {
+		if e.name == name {
+			p.table.Select(i, 0)
+			break
+		}
+	}
+	p.fm.updateStatus()
 }
 
 // sizeWorkers is how many marked folders are measured at the same time.

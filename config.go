@@ -306,7 +306,8 @@ func defaultConfigText() string {
 #   name   by name, A to Z (default)
 #   size   by size, largest first
 #   date   by date, newest first
-#   Folders are always listed before files. Alt+O changes the order in a panel,
+#   Folders are always listed before files, in the same order; by size every
+#   folder is measured in the background. Alt+O changes the order in a panel,
 #   Alt+D reverses it.
 #sortBy = name
 
