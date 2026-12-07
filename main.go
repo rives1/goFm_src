@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.25"
+const version = "1.26"
 
 type FM struct {
 	app     *tview.Application
@@ -1765,7 +1765,8 @@ func (fm *FM) extract() {
 	}
 	// If the archive already has a single root folder, extract right here (no "project\project").
 	def := destDir
-	if !archiveSingleRoot(archPath) {
+	single, topFolders := archiveRoots(archPath) // one read of the archive (v1.26)
+	if !single {
 		def = filepath.Join(destDir, strings.TrimSuffix(e.name, filepath.Ext(e.name)))
 	}
 	fm.prompt("Extract "+archiveKind(e.name), "Extract to: ", def, func(dest string) {
@@ -1779,7 +1780,7 @@ func (fm *FM) extract() {
 		if des, err := os.ReadDir(dest); err == nil && len(des) > 0 && !samePath(dest, destDir) {
 			folders = append(folders, dest)
 		}
-		for _, d := range archiveTopFolders(archPath) {
+		for _, d := range topFolders {
 			if st, err := os.Lstat(filepath.Join(dest, d)); err == nil && st.IsDir() {
 				folders = append(folders, filepath.Join(dest, d))
 			}
@@ -1990,16 +1991,10 @@ func (fm *FM) preview() {
 	if p.arch != nil {
 		inner := p.fullPath(e.name)
 		if e.isDir {
-			n, size := 0, int64(0)
-			for _, ae := range p.arch.entries {
-				if strings.HasPrefix(cleanArchName(ae.name), inner+"/") && !ae.isDir {
-					n++
-					size += int64(ae.size)
-				}
-			}
+			t := p.arch.folderTotal(inner)
 			tv.SetText(fmt.Sprintf("Archive    : %s\nFolder     : %s\nContains   : %d files, %s (%d bytes)",
-				p.arch.path, inner, n, humanSize(size), size))
-		} else if ae, ok := findArchEntry(p.arch.entries, inner); ok {
+				p.arch.path, inner, t.files, humanSize(t.size), t.size))
+		} else if ae, ok := p.arch.find(inner); ok {
 			tv.SetText(previewArchEntry(p.arch.path, ae))
 		}
 		name = fm.openModal(tv, 0, 0, nil)

@@ -111,17 +111,34 @@ func (o *opCtx) extract(archPath, destDir string, overwrite bool) {
 // extractSelected unpacks only the given items (archive-internal paths, files or folders).
 // Each item lands in destDir under its own base name, as when copying files.
 func (o *opCtx) extractSelected(archPath string, items []string, destDir string, overwrite bool) {
-	o.extractFiltered(archPath, destDir, overwrite, func(name string) (string, bool) {
-		for _, it := range items {
-			if name == it {
-				return path.Base(it), true
-			}
-			if strings.HasPrefix(name, it+"/") {
+	o.extractFiltered(archPath, destDir, overwrite, selectionPicker(items))
+}
+
+// selectionPicker says whether an entry of the archive belongs to one of the marked
+// items (the item itself or something inside it) and where it goes: under the
+// item's base name. v1.26: the item and each folder above the entry are looked up in
+// a set, instead of comparing every entry with every item (200 marked folders of an
+// archive of 200 000 entries: 40 million comparisons).
+func selectionPicker(items []string) func(name string) (string, bool) {
+	set := make(map[string]bool, len(items))
+	for _, it := range items {
+		set[it] = true
+	}
+	return func(name string) (string, bool) {
+		for it := name; ; {
+			if set[it] {
+				if it == name {
+					return path.Base(it), true
+				}
 				return path.Base(it) + "/" + name[len(it)+1:], true
 			}
+			i := strings.LastIndexByte(it, '/')
+			if i < 0 {
+				return "", false
+			}
+			it = it[:i]
 		}
-		return "", false
-	})
+	}
 }
 
 // extractFiltered unpacks the entries for which pick returns true, at the relative path pick returns.
@@ -158,6 +175,19 @@ func (o *opCtx) extractFiltered(archPath, destDir string, overwrite bool, pick f
 		o.fail(destAbs, err)
 		return
 	}
+	// Folders already made (v1.26): one MkdirAll per folder instead of one per file,
+	// which costs a call to the system (a round trip on a share) for every file.
+	made := map[string]bool{destAbs: true}
+	mkdir := func(d string) error {
+		if made[d] {
+			return nil
+		}
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+		made[d] = true
+		return nil
+	}
 	for _, j := range jobs {
 		e, rel := j.e, j.rel
 		if o.cancelled() {
@@ -170,7 +200,7 @@ func (o *opCtx) extractFiltered(archPath, destDir string, overwrite bool, pick f
 			continue
 		}
 		if e.isDir {
-			if err := os.MkdirAll(target, 0o755); err != nil {
+			if err := mkdir(target); err != nil {
 				o.fail(target, err)
 			}
 			continue
@@ -183,7 +213,7 @@ func (o *opCtx) extractFiltered(archPath, destDir string, overwrite bool, pick f
 			o.bytes.Add(int64(e.size)) // skipped, but counts toward the progress
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		if err := mkdir(filepath.Dir(target)); err != nil {
 			o.fail(target, err)
 			continue
 		}
@@ -223,13 +253,27 @@ func (o *opCtx) extractFiltered(archPath, destDir string, overwrite bool, pick f
 	}
 }
 
-// archiveSingleRoot reports whether every entry sits under one top-level folder.
-func archiveSingleRoot(path string) bool {
+// archiveRoots reads the archive once and gives what Alt+U needs before extracting
+// (v1.26: before, the archive was opened and read once for each).
+func archiveRoots(path string) (singleRoot bool, topFolders []string) {
 	entries, closer, err := openArchive(path)
-	if err != nil || len(entries) == 0 {
-		return false
+	if err != nil {
+		return false, nil
 	}
 	defer closer.Close()
+	return entriesSingleRoot(entries), entriesTopFolders(entries)
+}
+
+// archiveSingleRoot reports whether every entry sits under one top-level folder.
+func archiveSingleRoot(path string) bool {
+	single, _ := archiveRoots(path)
+	return single
+}
+
+func entriesSingleRoot(entries []archEntry) bool {
+	if len(entries) == 0 {
+		return false
+	}
 	root := ""
 	for _, e := range entries {
 		name := strings.TrimPrefix(strings.ReplaceAll(e.name, `\`, "/"), "/")
@@ -250,11 +294,11 @@ func archiveSingleRoot(path string) bool {
 // archiveTopFolders returns the names of the folders at the root of an archive
 // (explicit folder entries, or the first part of a path with subfolders).
 func archiveTopFolders(path string) []string {
-	entries, closer, err := openArchive(path)
-	if err != nil {
-		return nil
-	}
-	defer closer.Close()
+	_, top := archiveRoots(path)
+	return top
+}
+
+func entriesTopFolders(entries []archEntry) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, e := range entries {
@@ -342,6 +386,52 @@ func archChildren(all []archEntry, inner string) []entry {
 		out = append(out, row)
 	}
 	return out
+}
+
+// archTotal is the recursive content of a folder of an archive.
+type archTotal struct{ files, size int64 }
+
+// folderTotal is the number and size of the files inside folder (slash-separated),
+// at any depth. v1.26: the totals of all the folders are made in one pass over the
+// entries, at the first request, each file added to every folder above it; until
+// then each folder measured went through all the entries, which made the size sort
+// of an archive root quadratic (200 folders × 200 000 entries: about 1.2 s).
+func (a *archView) folderTotal(folder string) archTotal {
+	if a.totals == nil {
+		a.totals = map[string]archTotal{}
+		for _, e := range a.entries {
+			if e.isDir {
+				continue
+			}
+			n := cleanArchName(e.name)
+			for i := strings.LastIndexByte(n, '/'); i > 0; i = strings.LastIndexByte(n[:i], '/') {
+				t := a.totals[n[:i]]
+				t.files++
+				t.size += int64(e.size)
+				a.totals[n[:i]] = t
+			}
+		}
+	}
+	return a.totals[folder]
+}
+
+// find is findArchEntry with an index by name, made at the first request (v1.26).
+// With several entries of the same name the first one wins, as in findArchEntry.
+func (a *archView) find(name string) (archEntry, bool) {
+	if a.byName == nil {
+		a.byName = make(map[string]int, len(a.entries))
+		for i, e := range a.entries {
+			n := cleanArchName(e.name)
+			if _, ok := a.byName[n]; !ok {
+				a.byName[n] = i
+			}
+		}
+	}
+	i, ok := a.byName[name]
+	if !ok {
+		return archEntry{}, false
+	}
+	return a.entries[i], true
 }
 
 // findArchEntry returns the entry with the given internal path.

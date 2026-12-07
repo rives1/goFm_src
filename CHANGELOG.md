@@ -2,6 +2,15 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.26 — 2026-12-07
+
+Faster with large archives, same behaviour. Measured on Linux with a ZIP of 200 000 files in 200 folders (new benchmarks in `bench_test.go`):
+
+- **Folder totals inside an archive** are computed once, in one pass, the first time they are needed, instead of going through every entry for each folder. Sorting the root of the archive by size (every folder measured, 1.22): **about 1.2 s → about 20 ms** the first time, then about 8 ms. Marked folders and F3 on a folder use the same totals.
+- **Extracting the marked items** (F5 inside an archive): each entry is checked against the marked items through a set instead of one comparison per item; with the 200 folders marked, choosing what to extract goes from about 290 ms to about 21 ms. During the extraction each folder is created once, instead of being checked again for every file (one call to the system less per file, a round trip on a share).
+- **Alt+U** reads the archive once to propose the destination and find the folders already there, instead of twice (the extraction itself reads it again, as before).
+- Opening an archive and moving between its folders were already fast enough (about 80 ms to open, a few ms per folder) and are unchanged.
+
 ## 1.25 — 2026-12-07
 
 Faster on large trees and network shares, same results.

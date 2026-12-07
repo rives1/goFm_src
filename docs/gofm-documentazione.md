@@ -1,6 +1,6 @@
 # gofm — Documentazione di progetto e specifiche
 
-**Versione documentata:** 1.25 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
+**Versione documentata:** 1.26 · **Data:** 07/12/2026 · **Licenza:** MIT, © 2026 rives
 **Linguaggio:** Go (minimo 1.24; release compilate con **Go 1.27.3**) · **Piattaforma bersaglio:** Windows 64 bit x64 (su ARM tramite l'emulazione x64 di Windows 11; build ARM64 fino alla v1.18) · **Interfaccia:** inglese
 
 ---
@@ -81,7 +81,7 @@ Avvio:
 gofm.exe                        :: entrambi i pannelli nella cartella corrente
 gofm.exe C:\Progetti D:\Backup  :: pannello sinistro e destro
 gofm.exe \\nas                  :: un pannello sull'elenco delle share di \\nas
-gofm.exe -h | --help | /?       :: stampa "gofm 1.25 — usage: gofm [left_folder] [right_folder]"
+gofm.exe -h | --help | /?       :: stampa "gofm 1.26 — usage: gofm [left_folder] [right_folder]"
 ```
 
 Un argomento non valido (inesistente o non cartella) viene sostituito dalla cartella corrente.
@@ -117,6 +117,7 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Cancellazione sulle unità di rete (v1.12) | Percorsi UNC e unità mappate: **cancellazione definitiva** (`removeTree`), con conferma esplicita (`PERMANENTLY`; pulsante predefinito `Cancel` nella v1.12, `Delete` dalla v1.13, impostabile); unità locali: Cestino | Richiesta dell'utente (v1.12). Le cartelle di rete non hanno Cestino: Windows le cancellerebbe comunque in modo definitivo, ma con un proprio avviso dopo la conferma di gofm; ora la conferma di gofm dice la verità prima. |
 | Programma portatile (v1.13) | `gofm.ini` e `state.json` **nella cartella dell'eseguibile** (`os.Executable` + `EvalSymlinks`), non più in `%APPDATA%\gofm`. Se la cartella **non è scrivibile** non si salva nulla (né stato né impostazioni): i file già presenti si leggono, nessuno viene creato o aggiornato, avviso all'avvio. Nessuna migrazione dal vecchio `state.json`. `GOFM_STATE` e `GOFM_CONFIG` sostituiscono i due percorsi | Richiesta dell'utente (v1.13), con le scelte sul ripiego e sulla migrazione. La scrivibilità si verifica **creando un file di prova**: su Windows i permessi (ACL) non si vedono nei bit del file, e con il manifest *asInvoker* la virtualizzazione di UAC è disattivata, quindi una scrittura in `C:\Program Files` fallisce davvero invece di finire nel VirtualStore. Il profilo di Windows Terminal resta nella cartella `Fragments`: Windows Terminal lo legge solo lì. Interpretazione da confermare: un `gofm.ini` messo a mano in una cartella di sola lettura viene letto. |
 | File di impostazioni `gofm.ini` (v1.13) | Testo `chiave = valore`, commenti `#`/`;`, sezioni ignorate, chiavi e valori senza maiuscole, virgolette facoltative; **creato commentato** se manca (righe CRLF, molti commenti per ogni parametro), **mai riscritto** da gofm; separato da `state.json`. Chiavi: `editor`, `colorScheme`, `icons`, `showHidden`, `sortBy`, `deleteDefault`, `networkDelete`, `networkDeleteDefault`. Letto all'avvio e con **Alt+R**, che applica **solo i valori cambiati nel file**. `GOFM_EDITOR` prevale su `editor` | Scelte dell'utente (v1.13). Formato INI perché ammette commenti ed è facile da modificare in Notepad (JSON non ha commenti); nessuna libreria aggiuntiva. File separato da `state.json` perché gofm scrive lo stato a ogni cambio di cartella e cancellerebbe i commenti dell'utente. Con Alt+R si applica solo ciò che è cambiato nel file, altrimenti un semplice aggiornamento annullerebbe Alt+H, Alt+O, Ctrl+F9 o Alt+I. `colorScheme` e `icons` non impostati = ultima scelta salvata in `state.json`; impostati = valgono a ogni avvio. Valori sbagliati e chiavi sconosciute: avviso nella barra di stato con il numero di riga, le altre righe valgono. |
+| Archivi grandi (v1.26) | Totali delle cartelle di un archivio calcolati **una volta**, in una passata, alla prima richiesta (`archView.folderTotal`); indice dei nomi (`archView.find`); filtro dell'estrazione della selezione con un insieme (`selectionPicker`); cartelle create una volta durante l'estrazione; Alt+U legge l'archivio una volta per destinazione e cartelle esistenti (`archiveRoots`). Apertura e navigazione **non toccate** | Punto D della valutazione dell'11/11/2026, scelto dall'utente per la 1.26. Le misure su uno ZIP di 200 000 file hanno mostrato che il costo era nella misura delle cartelle (ordinamento per dimensione della radice: ~1,2 s, quadratico) e nel filtro della selezione (~290 ms), non nell'apertura (~80 ms, quasi tutto nella libreria `archive/zip`) né nella navigazione (~3 ms per cartella, nessuna allocazione: i nomi sono già puliti). |
 | Letture in parallelo (v1.25) | **Ricerca di un testo**: visita delle cartelle in sequenza, lettura dei file candidati da **4** goroutine, risultati rimessi nell'ordine della visita (stessi risultati di prima, anche con il limite di 2000). **Vista piatta e preparazione delle copie**: fino a **8** cartelle lette insieme (`fanout`), parti riunite nell'ordine di una visita per nome (stessi elenchi e stessi conflitti, nello stesso ordine). **Albero**: → su un ramo mai letto lo legge in background (`…` intanto) | Punti B, C, E della valutazione dell'11/11/2026, scelti dall'utente per la 1.25. 4 lettori come la copia dei file piccoli (v1.17); 8 lettori di cartelle come i thread predefiniti di robocopy: su una share ogni elenco è un giro di rete. L'ordine identico rende i risultati indipendenti da quale lettura finisce prima. Su un disco meccanico le letture parallele possono non convenire (non misurato). |
 | Tabella virtuale (v1.24) | La tabella di un pannello legge le celle da `panelContent` (`tview.TableContent`), che le costruisce **solo per le righe che tview disegna** e le tiene in una cache svuotata a ogni `render`; `render` registra solo l'impaginazione | Ottimizzazione A della valutazione dell'11/11/2026, scelta dall'utente per la 1.24. Fino alla 1.23 ogni `render` ricostruiva 5 celle per ogni voce: con 200 000 voci circa 400 ms e 357 MB allocati a ogni marcatura; ora circa 8 ms e 0,2 MB. Nessun cambiamento visibile. |
 | Prestazioni (v1.20) | **Ordinamento per indici** (`[]int32` con `slices.SortStableFunc` ed `entryCmp` a tre vie, poi permutazione sul posto) invece di `sort.SliceStable` sulle voci; **`escapeName`**: `tview.Escape` solo per il testo delle righe che contiene `[` | Valutazione richiesta dall'utente (11/11/2026), punti scelti: 2 e 3 (rapidi e misurati). Rimandati: tabella "virtuale" con le sole righe visibili (1, il guadagno maggiore), piccoli interventi (4: nome base in minuscolo per la ricerca digitando in vista piatta, voci passate per puntatore, buffer della copia Go riusato), lettura parallela delle cartelle su share (5). |
@@ -707,7 +708,7 @@ Riquadro a tutto schermo, scorrevole, intitolato ` <nome> — Esc/F3 to close ` 
 - **File**: contano 1 e la loro dimensione.
 - **Cartelle**: alla marcatura parte una misurazione **ricorsiva in background**, al massimo **3 alla volta** (`sizeWorkers`, v1.17: le altre aspettano il loro turno; il posto si libera prima di avvisare l'interfaccia); i risultati che arrivano insieme causano **un solo** ridisegno (`renderSoon`) (`treeStats`: solo file regolari, i collegamenti non vengono seguiti, gli errori di permesso vengono ignorati). Finché non termina, la cartella non contribuisce al totale, che mostra ` · counting…`; all'arrivo del risultato riga e totale si aggiornano da soli.
 - Smarcando una cartella la sua misurazione viene **annullata** (non con l'ordinamento per dimensione, dove ogni cartella resta misurata: §6.42). Una cartella rimarcata riusa il risultato se è ancora in memoria.
-- Dentro un archivio la misura delle cartelle è immediata, calcolata dall'elenco delle voci in memoria (dimensioni non compresse).
+- Dentro un archivio la misura delle cartelle è immediata, calcolata dall'elenco delle voci in memoria (dimensioni non compresse); dalla v1.26 i totali di tutte le cartelle si calcolano una volta per archivio (§6.46).
 - Le misure in memoria vengono azzerate (e quelle in corso annullate) quando il pannello **cambia luogo** e con **Alt+R**; i ricaricamenti nello stesso luogo, compresi quelli automatici (§6.22), **le conservano** per non rimisurare di continuo. Dopo una copia o uno spostamento le marcature vengono comunque tolte.
 - Il risultato viene accettato solo se nel frattempo la misura non è stata sostituita: il controllo è sull'identità dell'oggetto `dirSize` nella mappa. Le misure di un elenco ormai abbandonato vengono quindi scartate.
 - Le unità `UP`, `DRIVE` e `SHARE` non si possono marcare.
@@ -1060,6 +1061,22 @@ La memoria dell'ordinamento resta quella di prima (le nuove allocazioni sono sol
 
 Il guadagno atteso maggiore, sulle share, non è misurabile qui: da provare su Windows.
 
+### 6.46 Archivi grandi (v1.26)
+
+Misurato prima di intervenire (Linux, ZIP di 200 000 file vuoti in 200 cartelle × 10 sottocartelle, benchmark nuovi `BenchmarkArchOpen200k`, `BenchmarkArchNavigate200k`, `BenchmarkArchSizeSort200k`, `BenchmarkExtractPick200k`): apertura ~80 ms (quasi tutto `zip.OpenReader`), un passo di navigazione ~3 ms (una scansione delle voci senza allocazioni), ordinamento per dimensione della radice **~1,2 s**, filtro dell'estrazione con le 200 cartelle marcate **~290 ms**. Si è intervenuti solo sugli ultimi due e sulle letture ripetute.
+- **`archView.folderTotal(cartella)`** (`archive.go`): alla prima richiesta costruisce `totals` (cartella → file, byte) con una sola passata: ogni file (non cartella) si aggiunge a ogni cartella sopra di lui (`LastIndexByte` sul nome pulito). Stessi valori della scansione per prefisso `cartella+"/"` di prima (verificato su 3 000 voci con nomi con `\`, `/` iniziale, cartelle esplicite e doppioni). Lo usano `ensureSize` (cartelle marcate e ordinamento per dimensione, §6.42) e F3 su una cartella dell'archivio. Prima ogni cartella scorreva tutte le voci: con l'ordinamento per dimensione `cartelle × voci`.
+- **`archView.find(nome)`**: indice nome pulito → posizione, alla prima richiesta; con nomi doppi vale il primo, come `findArchEntry` (usato da F3 su un file dell'archivio).
+- **`selectionPicker(elementi)`**: filtro di `extractSelected` con un insieme; per ogni voce si cercano il nome e le cartelle sopra di lui (dal più vicino). Stesso risultato del ciclo sugli elementi per elementi fratelli (la selezione di un pannello), anche con nomi che condividono un prefisso (`top1`, `top10`).
+- **Estrazione** (`extractFiltered`): mappa delle cartelle già create (`made`), una `MkdirAll` per cartella invece che per file; un errore non viene memorizzato (si ritenta).
+- **Alt+U** (`archiveRoots`): una lettura dell'archivio per radice unica e cartelle di primo livello (prima due: `archiveSingleRoot` e `archiveTopFolders`, rimaste per gli altri usi); l'estrazione lo rilegge per conto suo, come prima.
+
+| Benchmark | v1.25 | v1.26 |
+|---|---|---|
+| Ordinamento per dimensione della radice (200 cartelle) | ~1 030–1 170 ms | **~20 ms** la prima volta, ~8 ms poi |
+| Filtro della selezione (200 cartelle marcate) | ~293 ms | **~21 ms** |
+| Apertura | ~80 ms | ~80 ms (invariata) |
+| Passo di navigazione | ~3 ms | ~3 ms (invariato) |
+
 ---
 
 ## 7. Architettura del codice
@@ -1091,7 +1108,7 @@ gofm/
 ├── state.go         memoria delle cartelle (state.json accanto all'eseguibile): salvataggio atomico e ripristino con timeout
 ├── ops.go           opCtx (annullamento/contatori/errori), percorsi, zip, ricerca
 ├── copy.go          motore di copia/spostamento: visitatore, 4 lavoratori, un file grande alla volta
-├── archive.go       lettura ZIP/7z, estrazione (intera/selettiva) sicura, albero virtuale, anteprima voci
+├── archive.go       lettura ZIP/7z, estrazione (intera/selettiva) sicura, albero virtuale, anteprima voci; totali e indice dei nomi una volta per archivio (v1.26)
 ├── preview.go       intestazione, rilevamento testo/binario, dump esadecimale, statistiche cartelle
 ├── unc.go           regole di percorso Windows/UNC in pura logica di stringhe, driveLetter, shareEntry
 ├── sys_windows.go   unità, attributi, data di creazione, ShellExecute, Cestino, codepage OEM, NetShareEnum, CopyFileEx
@@ -1332,6 +1349,7 @@ Dalla v1.20 la suite gira anche su **Windows 11** (Go 1.27.3); dalla v1.21 passa
 | Tasti | Ctrl+lettera nelle due codifiche, Ctrl+H/I/M, Backspace/Tab/Invio non scambiati, AltGr escluso, Alt+lettera |
 | Selezione | `treeStats` (file regolari e byte, ricorsivo), `plural` |
 | Confronto | `onlyOnOneSide`: cartelle e `..` ignorate, maiuscole indifferenti e distinte, cartella identica senza differenze |
+| v1.26 | `TestArchFolderTotals` (3 000 voci casuali con `\`, `/` iniziale, cartelle esplicite e doppioni: ogni cartella, e una mancante, uguale alla scansione per prefisso); `TestArchFind` (uguale a `findArchEntry`, primo dei doppioni, nomi mancanti e vuoto); `TestSelectionPicker` (uguale al ciclo di prima per tre selezioni, nomi con prefisso comune, annidati, vuoto); `TestArchiveRootsAndExtract` (radice unica e cartelle di primo livello come prima; estrazione di due cartelle e un file marcati: tutti i file scritti, nessuna cartella non marcata). Benchmark nuovi `BenchmarkArchOpen200k`, `BenchmarkArchNavigate200k`, `BenchmarkArchSizeSort200k`, `BenchmarkExtractPick200k`. Prova dal vivo in tmux: ZIP di 60 000 file, → e Alt+O (cartelle per dimensione), F3 su una cartella. Race detector superato |
 | v1.25 | `TestSearchParallelSameResult` (albero casuale di 40 cartelle e 600 file, nascosti e testo in un file su tre: 6 ricerche — testo, testo con nascosti, nome+testo con limite 7, solo nome, limite 1, cartelle — uguali a una ricerca sequenziale di riferimento, nello stesso ordine); `TestFlatScanParallelSameResult` (60 cartelle e 800 file, con e senza nascosti, uguale a `WalkDir`; limite a 50 rispettato); `TestScanParallelSameResult` (50 cartelle, 700 file, metà già presenti: conflitti nello stesso ordine di una visita, totale, albero completo per il motore); `TestTreeBackgroundRead` (interfaccia in esecuzione: → su un ramo mai letto → `loading` e `…` subito, secondo → ignorato, poi ramo aperto con il cursore fermo); `TestLowerIntoAndChunks` (`lowerInto` uguale a `bytes.ToLower` anche con testo non ASCII e byte non validi; testo spezzato fra due blocchi trovato con i buffer riusati, nessuna corrispondenza falsa). Benchmark nuovi `BenchmarkFlatScan10k`, `BenchmarkSearchContent10k`. Prova dal vivo in tmux: Alt+F7 con un testo (13 risultati in ordine), Ctrl+B su 1 200 file, Ctrl+T e →. Race detector superato, anche con 10 ripetizioni dei test nuovi |
 | v1.24 | `TestVirtualTable` (50 000 voci: dopo un fotogramma di 30 righe al massimo 40 righe costruite; numero di righe; marcatura visibile dopo `render`; cache limitata scorrendo tutto l'elenco; celle fuori intervallo; nome troncato alla larghezza); i test esistenti che leggono le celle (colori, icone, colonna delle dimensioni, cursore dell'icona) passano invariati, tolta solo la chiamata a `styleCursorIcon`. Benchmark nuovo `BenchmarkMarkAndDraw200k`. Prova dal vivo in tmux con 3 000 file: Ins, End, Ctrl+A, PgUp. Race detector superato |
 | v1.23 | `TestHistoryBackForward` (cartella iniziale, a, b, c: indietro con il cursore su `two.txt` lasciato in b, fino all'inizio, avviso `no previous folder`, avanti fino in fondo, avviso `no next folder`; rilettura e stessa cartella non aggiungono voci; nuovo spostamento dopo essere tornati indietro scarta le voci in avanti; pannello destro con storico proprio); `TestHistoryMissingFolder` (b cancellata: finestra ` History ` con `It no longer exists` e `removed from the history`, pannello fermo, b tolta, Alt+← di nuovo su a); `TestHistoryArchive` (cartella interna `docs` di uno ZIP con il cursore su `y.txt`, radice dell'archivio, cartella dell'archivio con il cursore su `pack.zip`; archivio cancellato: messaggio e pannello fermo); `TestHistoryLimitAndSwap` (120 spostamenti → 100 voci; Ctrl+U porta lo storico con il pannello); `TestHistoryKeys` (albero: avviso, albero aperto; riepilogo); `TestJumpToFlatBase` (vista piatta: nome del file prima, poi percorso). Benchmark nuovi `BenchmarkJumpToFlat200k`, `BenchmarkCopySmallFiles`. Prova dal vivo in tmux: Alt+←/→ tra tre cartelle, cursore restituito, cartella cancellata segnalata e tolta. Race detector superato |
@@ -1432,11 +1450,12 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - `go.sum` costruito con un metodo verificato ma senza accesso a `sum.golang.org` (§9.2): la prima compilazione su una macchina normale, o la CI, lo confermano.
 
 **Da verificare su Windows reale**:
+- v1.26: archivi grandi (ordinamento per dimensione dentro uno ZIP o 7z con molte cartelle, F5 di molte cartelle marcate dentro un archivio, Alt+U), anche su una share;
 - v1.25: ricerca di un testo, vista piatta e preparazione di una copia **su una share** (il guadagno atteso maggiore: confronto con la 1.24) e su un disco meccanico; → nell'albero su una share lenta (`…`, gofm che risponde, ramo che si apre);
 - v1.24: aspetto e velocità dei pannelli con molti file (vista piatta grande: marcature, scorrimento, PgUp/PgDn, Home/End, clic e trascinamento sulla barra), in Windows Terminal e nella console classica;
 - v1.19: avviso dello script di installazione su un PC ARM e avvio di `gofm.exe` in emulazione x64.
 
-**Verificato dall'utente su Windows** (Windows Terminal e console classica): il **07/12/2026** la v1.24 (pannelli con molti file), la v1.23 (storico con Alt+←/→, anche in Windows Terminal) e tutte le prove ancora aperte delle versioni 1.12–1.22 — v1.22 Ctrl+L (pannelli, albero, riquadro durante una copia, finestra aperta) e ordinamento per dimensione su una cartella grande e su una share; v1.21 Ctrl+T sotto `AppData` e da un nome corto; v1.18 doppio clic, Ctrl+R con cambio di sole maiuscole su NTFS e share, Ctrl+U, vista piatta con nomi doppi, pausa durante una copia grande verso una share; v1.17 F5/F6 verso una share con molti file già presenti (più veloce della 1.16) e Ctrl+A su un NAS; v1.16 Ctrl+I/O/P/W, Shift+Canc, clic destro; v1.15 barra di scorrimento con il mouse e Shift+frecce; v1.14 Ctrl+T, Ctrl+K, albero su un'unità di rete lenta; v1.12 tipi di unità, Canc in rete, F4, clic sulla barra dei tasti, Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9, Ctrl+A. Il **05/11/2026** il riquadro delle operazioni della v1.19. La v1.20 non ha cambiamenti visibili.
+**Verificato dall'utente su Windows** (Windows Terminal e console classica): il **07/12/2026** la v1.25 (letture in parallelo, albero in background), la v1.24 (pannelli con molti file), la v1.23 (storico con Alt+←/→, anche in Windows Terminal) e tutte le prove ancora aperte delle versioni 1.12–1.22 — v1.22 Ctrl+L (pannelli, albero, riquadro durante una copia, finestra aperta) e ordinamento per dimensione su una cartella grande e su una share; v1.21 Ctrl+T sotto `AppData` e da un nome corto; v1.18 doppio clic, Ctrl+R con cambio di sole maiuscole su NTFS e share, Ctrl+U, vista piatta con nomi doppi, pausa durante una copia grande verso una share; v1.17 F5/F6 verso una share con molti file già presenti (più veloce della 1.16) e Ctrl+A su un NAS; v1.16 Ctrl+I/O/P/W, Shift+Canc, clic destro; v1.15 barra di scorrimento con il mouse e Shift+frecce; v1.14 Ctrl+T, Ctrl+K, albero su un'unità di rete lenta; v1.12 tipi di unità, Canc in rete, F4, clic sulla barra dei tasti, Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9, Ctrl+A. Il **05/11/2026** il riquadro delle operazioni della v1.19. La v1.20 non ha cambiamenti visibili.
 
 **Non provati esplicitamente** (coperti in parte dalle prove sopra):
 - Alt+F1 nei vari terminali (decodifica di F1 con il modificatore Alt) e la seconda conferma di F8 con il Cestino reale;
@@ -1456,6 +1475,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 |---|---|
 | 1.0 | Doppio pannello, operazioni di base, Cestino, ZIP, ricerca, filtro, anteprima; interfaccia in italiano |
 | 1.1 | Frecce ←/→, interfaccia in inglese, anteprima ed estrazione 7z |
+| 1.26 | **Archivi grandi**: totali delle cartelle una volta per archivio (ordinamento per dimensione della radice di uno ZIP da 200 000 file ~1,2 s → ~20 ms), filtro della selezione con un insieme (~290 → ~21 ms), cartelle create una volta in estrazione, Alt+U con una lettura |
 | 1.25 | **Letture in parallelo**: ricerca di un testo su 4 file insieme con buffer riusati (10 000 file: ~800 → ~41 ms), vista piatta e preparazione delle copie su 8 cartelle insieme, stessi risultati; **albero**: → legge il ramo in background |
 | 1.24 | **Tabella virtuale**: celle costruite solo per le righe disegnate; marcatura in una vista piatta di 200 000 file circa 8 ms invece di 400 |
 | 1.23 | **Storico delle cartelle** per pannello (Alt+← / Alt+→, cursore restituito, archivi compresi, luoghi spariti segnalati e tolti); ricerca digitando in vista piatta 4 volte più veloce; buffer della copia portabile riusato (e finalmente usato) |
@@ -1485,7 +1505,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 
 ## 13. Prompt per rigenerare il programma
 
-Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.25. Le stringhe dell'interfaccia sono indicate testualmente.
+Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.26. Le stringhe dell'interfaccia sono indicate testualmente.
 
 ````text
 Crea "gofm", un file manager a doppio pannello per il terminale di Windows, in Go (go.mod:
@@ -1496,10 +1516,10 @@ golang.org/x/text (charmap CP437/850/852/858/866 e Windows1252, unicode UTF-16),
 github.com/rivo/uniseg e github.com/bodgit/sevenzip v1.6 (7z in sola lettura).
 Interfaccia interamente in INGLESE. Deve compilare e girare anche su Linux per i test
 (file sys_windows.go e sys_other.go con build tag). Scrivi test unitari per tutta la
-logica portabile. Versione "1.25".
+logica portabile. Versione "1.26".
 
 AVVIO: gofm [left_folder] [right_folder]; -h/--help//? stampa
-"gofm 1.25 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
+"gofm 1.26 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
 Un argomento \\server apre l'elenco share.
 MEMORIA (state.go): stato JSON {version:1, left, right, active "left"|"right", driveDirs
 {lettera: cartella}, basicIcons bool omitempty, colorScheme "dark"|"light" omitempty} in state.json NELLA CARTELLA DELL'ESEGUIBILE
@@ -1949,7 +1969,11 @@ ZIP: decodifica i nomi NonUTF8 non validi con la codepage OEM (GetOEMCP: 850/852
 altrimenti 437). 7z: "archive is password-protected (not supported)" se ReadError.Encrypted
 o se l'errore contiene "password". Nomi normalizzati: \->/, senza / iniziale o finale.
 Navigazione: le voci figlie di una cartella interna, con le cartelle implicite ricostruite
-dai prefissi. Estrazione completa (Alt+U su un file su disco): destinazione predefinita =
+dai prefissi. (v1.26) Totali ricorsivi delle cartelle (file, byte) calcolati una volta per
+archivio alla prima richiesta, aggiungendo ogni file a ogni cartella sopra di lui; indice
+nome -> voce alla prima richiesta (primo dei doppioni); filtro della selezione da estrarre con
+un insieme (nome e cartelle sopra di lui); cartelle create una volta durante l'estrazione;
+Alt+U legge l'archivio una volta per radice unica e cartelle di primo livello. Estrazione completa (Alt+U su un file su disco): destinazione predefinita =
 altro pannello se tutte le voci stanno sotto un'unica radice, altrimenti
 <altro pannello>\<nome archivio>; prima la domanda Merge/Cancel (testo come in copia, seguito
 "You will then be asked about existing files.") se esistono la destinazione stessa (non vuota e

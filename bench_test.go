@@ -7,6 +7,7 @@ package main
 //   go test -run XXX -bench . -benchmem
 
 import (
+	"archive/zip"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -209,6 +210,108 @@ func BenchmarkSearchContent10k(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		if hits := (&opCtx{}).search(root, "", "needle", false, 2000); len(hits) != 200 {
 			b.Fatal(len(hits))
+		}
+	}
+}
+
+// bigZip is a ZIP of 200 000 empty files in 200 × 10 folders, made once (v1.26).
+var bigZipPath string
+
+func bigZip(b *testing.B) string {
+	if bigZipPath != "" {
+		return bigZipPath
+	}
+	dir, err := os.MkdirTemp("", "gofm-bigzip")
+	if err != nil {
+		b.Fatal(err)
+	}
+	p := filepath.Join(dir, "big.zip")
+	f, _ := os.Create(p)
+	w := zip.NewWriter(f)
+	for i := 0; i < 200_000; i++ {
+		h := &zip.FileHeader{Name: fmt.Sprintf("top%03d/sub%02d/file%06d.txt", i%200, (i/200)%10, i), Method: zip.Store}
+		if _, err := w.CreateHeader(h); err != nil {
+			b.Fatal(err)
+		}
+	}
+	w.Close()
+	f.Close()
+	bigZipPath = p
+	return p
+}
+
+// benchArchPanel is the left panel of a real FM on the folder of the archive.
+func benchArchPanel(b *testing.B, path string) *Panel {
+	b.Setenv("GOFM_STATE", filepath.Join(b.TempDir(), "state.json"))
+	fm := newFM(filepath.Dir(path), filepath.Dir(path), savedState{})
+	b.Cleanup(fm.watch.close)
+	return fm.left
+}
+
+// Opening a ZIP of 200 000 entries and listing its root (v1.26).
+func BenchmarkArchOpen200k(b *testing.B) {
+	path := bigZip(b)
+	b.ResetTimer()
+	p := benchArchPanel(b, path)
+	for i := 0; i < b.N; i++ {
+		p.openArchive(path)
+		p.closeArchive()
+	}
+}
+
+// One step inside the archive: from the root into a folder and into a subfolder.
+func BenchmarkArchNavigate200k(b *testing.B) {
+	path := bigZip(b)
+	p := benchArchPanel(b, path)
+	p.openArchive(path)
+	defer p.closeArchive()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		p.arch.inner = "top007"
+		_ = p.load("")
+		p.arch.inner = "top007/sub03"
+		_ = p.load("")
+	}
+}
+
+// The root of the archive sorted by size: the 200 folders are measured (v1.22).
+func BenchmarkArchSizeSort200k(b *testing.B) {
+	path := bigZip(b)
+	p := benchArchPanel(b, path)
+	p.openArchive(path)
+	defer p.closeArchive()
+	p.sortMode, p.sortAsc = sortSize, false
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		p.resetSizes()
+		_ = p.load("")
+	}
+}
+
+// Choosing the entries to extract when the 200 top folders of the archive are marked
+// (v1.26): the filter of extractSelected over 200 000 names.
+func BenchmarkExtractPick200k(b *testing.B) {
+	path := bigZip(b)
+	all, closer, err := openArchive(path)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer closer.Close()
+	var items []string
+	for i := 0; i < 200; i++ {
+		items = append(items, fmt.Sprintf("top%03d", i))
+	}
+	pick := selectionPicker(items)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		n := 0
+		for _, e := range all {
+			if _, ok := pick(cleanArchName(e.name)); ok {
+				n++
+			}
+		}
+		if n != 200_000 {
+			b.Fatal(n)
 		}
 	}
 }

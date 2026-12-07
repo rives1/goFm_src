@@ -99,6 +99,11 @@ type archView struct {
 	entries []archEntry
 	closer  io.Closer
 	inner   string // current folder inside the archive, "" = root, slash-separated
+
+	// Built once, at the first need (v1.26, archive.go): recursive totals of every
+	// folder, and the index of every entry by its clean name.
+	totals map[string]archTotal
+	byName map[string]int
 }
 
 // Panel is one of the two file panels.
@@ -983,14 +988,9 @@ func (p *Panel) ensureSize(e entry) {
 	}
 	ds := &dirSize{o: &opCtx{}}
 	p.sizes[key] = ds
-	if p.arch != nil { // archive listing is in memory: instant
-		for _, ae := range p.arch.entries {
-			if !ae.isDir && strings.HasPrefix(cleanArchName(ae.name), key+"/") {
-				ds.files++
-				ds.size += int64(ae.size)
-			}
-		}
-		ds.done = true
+	if p.arch != nil { // archive listing is in memory: instant (v1.26: from the totals)
+		t := p.arch.folderTotal(key)
+		ds.files, ds.size, ds.done = t.files, t.size, true
 		return
 	}
 	go func() {
