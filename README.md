@@ -330,6 +330,14 @@ go test ./...
 bash scripts/build-release.sh                            # the release package, with Windows metadata
 ```
 
+On Windows, `scripts\build-local.ps1` builds `gofm.exe` **with** the Windows metadata into `dist\gofm-<version>\` and prints its SHA-256 (add `-Test` to run the tests first):
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\build-local.ps1 [-Test]
+```
+
+Built from a clean copy of a release tag, the executable is identical to the one of the release.
+
 A plain `go build` makes a working program without the Windows metadata (version information, manifest, icon): those come from `winres/winres.json` through [go-winres](https://github.com/tc-hib/go-winres), a build tool pinned in `go.mod` (`go tool go-winres`), which `scripts/build-release.sh` runs before compiling.
 
 The program also builds and runs on Linux and macOS, which is how most of the tests run; drives, share lists, attributes and the Recycle Bin are Windows features.
