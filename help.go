@@ -77,7 +77,9 @@ var helpSections = []helpSection{
 		{"Ctrl+F9", "next colour scheme: navy → dark → light"},
 	}},
 	{"Program", [][2]string{
-		{"F8", "operations pane: ↑↓ Pause Cancel Remove, Esc back"},
+		{"F8", "operations pane (Pause Cancel Remove Up Down Run now)"},
+		{"  Shift+↑↓", "in the pane: move the chosen operation up / down"},
+		{"  Ctrl+Enter", "in the pane: run the chosen operation now"},
 		{"Ctrl+F2", "this summary"},
 		{"Ctrl+W / Alt+Q", "quit (F10 does nothing since 1.16)"},
 	}},

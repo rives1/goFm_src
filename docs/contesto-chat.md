@@ -1,23 +1,23 @@
-# gofm — contesto per proseguire in una nuova chat (versione 1.27)
+# gofm — contesto per proseguire in una nuova chat (versione 1.28)
 
-> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.27**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
+> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.28**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
 
 ## A. Dove sono le cose
 
 - **Repository GitHub**: <https://github.com/rives1/goFm_src> (ramo `main`).
 - **Copia locale** (PC dell'utente): `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`.
 - **Cartella dei pacchetti**: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\`, con `gofm-<versione>-windows.zip`, `.sha256`, `gofm-<versione>-repo.zip`, `gofm-<versione>-specifiche-compatte.md`, `gofm-<versione>-contesto-chat.md` e `microsoft-false-positive-submission.md`. Nel repository: `docs/contesto-chat.md`.
-- **Stato git al 07/12/2026**:
-  - pubblicate fino alla 1.25 (`origin/main` = `e488805`); commit `versione 1.26` (`813cfb8`) con tag, verificato dall'utente;
-  - commit `versione 1.27` con tag annotato `v1.27` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
-- **SHA-256 dell'eseguibile**: nelle note della Release `v1.27` su GitHub e nel file `gofm-1.27-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
+- **Stato git al 10/12/2026**:
+  - inviate fino alla 1.25 (`origin/main` = `e488805` all'ultimo controllo); commit `versione 1.26` (`813cfb8`) e `versione 1.27` (`db70cfe`) con i loro tag;
+  - commit `versione 1.28` con tag annotato `v1.28` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
+- **SHA-256 dell'eseguibile**: nelle note della Release `v1.28` su GitHub e nel file `gofm-1.28-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
 
 ## B. In sospeso
 
-1. **Push** di 1.26 e 1.27 (`git push --follow-tags`) e controllo delle Release (SHA-256 attesi sopra; CI verde: i test della 1.27 hanno casi solo per Windows in `TestDiskParts`).
-2. **Prove su Windows reale della 1.27**: clic sulle cartelle del percorso (anche con un percorso lungo tagliato, su `…`, dentro un archivio, su una share `\\server\share`), trascinamento del separatore e doppio clic, in Windows Terminal e nella console classica. **Le versioni 1.23–1.26 sono state verificate dall'utente il 07/12/2026.** Resta, se mai servirà, l'avviso ARM della 1.19.
-3. **Nessuna richiesta aperta** oltre alle prove: il piano delle ottimizzazioni (A–F) è completo (1.23–1.26). La prossima versione dipende da nuove richieste dell'utente.
-4. **Scelte di Claude da confermare (1.27)**: il separatore dopo un nome del percorso appartiene a quel nome; il clic sul percorso dà il focus al pannello cliccato; minimo di 34 colonne per lato (sotto, le colonne di dimensione e data si tagliavano); dentro un archivio la cartella che lo contiene è raggiungibile dal percorso con il cursore sull'archivio; Go to da `…` propone la cartella del pannello (per un archivio, quella che lo contiene). Le scelte delle versioni precedenti sono confermate.
+1. **Push** di 1.26, 1.27 e 1.28 (`git push --follow-tags`) e controllo delle Release (SHA-256 attesi sopra; CI verde).
+2. **Prove su Windows reale della 1.28**: nel riquadro (F8) Up/Down e **Shift+↑/↓**, **Run now e Ctrl+Enter** (Ctrl+Enter si distingue da Invio solo se il terminale passa i modificatori: su Windows dovrebbe; altrimenti resta il pulsante) durante una copia grande, anche verso una share: la copia in corso si ferma subito (a metà file) e riprende al suo turno; più sospese; Remove di una sospesa; Ctrl+W con sospese. **Della 1.27 non è ancora arrivato l'esito** delle prove (clic sul percorso, separatore mobile); la 1.26 e precedenti sono verificate.
+3. **Nessuna richiesta aperta** oltre alle prove. La prossima versione dipende da nuove richieste dell'utente.
+4. **Scelte di Claude da confermare (1.28)**: tasti Shift+↑/↓ e Ctrl+Enter nella lista; Run now rifiutato (con avviso) mentre l'operazione in corso controlla le cartelle o fa le sue domande; la sospensione è separata dalla pausa (una sospesa messa in pausa dall'utente resta in pausa quando riprende); Remove su una sospesa la annulla (il file a metà viene rimosso); una sospesa fa la domanda sui file presenti solo quando riprende. (1.27) separatore dopo un nome = quel nome; clic sul percorso attiva il pannello; minimo 34 colonne; Go to da `…` con la cartella del pannello.
 5. **Defender**: chiuso il 07/12/2026: le versioni recenti non vengono più segnalate; nessuna segnalazione a Microsoft, firma del codice non richiesta.
 6. **Font**: domanda chiusa il 07/12/2026 (risposta E: l'alternativa a Cascadia Mono NF non serve più).
 7. **File dei punti aperti**: `gofm-punti-aperti.md` nella cartella dei pacchetti, compilato dall'utente il 07/12/2026 e applicato nella 1.23 (push 1.22 fatto, `build.cmd` già tolto, tre file recuperati).
@@ -57,6 +57,7 @@
 | 1.9 | icone per tipo di file (Nerd Font / simboli, Alt+I) |
 | 1.10 | correzione del focus alla chiusura delle finestre; seconda conferma per cartelle con sottocartelle; riepilogo dei tasti; F12 per nome+dimensione+data; Release GitHub con pacchetto |
 | 1.11 | Go 1.27.3 fissato; metadati Windows (versione, manifest, icona); build riproducibile; nota sui falsi positivi degli antivirus |
+| 1.28 | ordine della coda: Up/Down (Shift+↑/↓), Run now (Ctrl+Enter) che sospende subito l'operazione in corso e la riprende al suo turno; più sospese |
 | 1.27 | clic sul percorso per andare a una cartella (`…` = Go to); separatore mobile fra i pannelli (mouse, doppio clic = metà, minimo 34 colonne, sessione) |
 | 1.26 | archivi grandi: totali delle cartelle una volta per archivio (ordinamento per dimensione ~1,2 s → ~20 ms su 200 000 voci), filtro della selezione con un insieme, cartelle create una volta, Alt+U con una lettura |
 | 1.25 | letture in parallelo: ricerca di un testo (4 file, buffer riusati: ~800 → ~41 ms su 10 000 file), vista piatta e preparazione delle copie (8 cartelle), stessi risultati; albero: → legge il ramo in background |
@@ -76,9 +77,9 @@
 
 ---
 
-## Specifiche compatte 1.27
+## Specifiche compatte 1.28
 
-Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.27-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
+Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.28-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
 
 ### 0. Regole di lavoro
 
@@ -97,7 +98,7 @@ Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel 
 
 File manager a **doppio pannello** per il terminale di Windows (Windows Terminal consigliato, funziona anche nella console classica), stile Norton/Midnight/Total Commander. **Go** (minimo 1.24; release compilate con **Go 1.27.3**, fissato in `go.mod` con `toolchain go1.27.3` e nei workflow), un solo eseguibile senza dipendenze: `gofm.exe` (x64, circa 7 MB; nessuna build ARM64 dalla v1.19). Librerie: tview v0.42, tcell v2.13.10, uniseg, bodgit/sevenzip v1.6 (7z in sola lettura), fsnotify v1.8, x/sys, x/text. Compila e gira anche su Linux e macOS, per sviluppo e test.
 
-Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.27 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
+Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.28 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
 
 ### 2. Interfaccia
 
@@ -401,6 +402,8 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 ##### 5.29 Novità della v1.27
 - **Clic sul percorso** (`title.go`): clic sinistro sulla riga del bordo superiore → `titleClick(x)`: colonna → runa del titolo mostrato (`titleShown`, `titleCut`); `…` di un percorso tagliato → Go to (Alt+L) con la cartella del pannello (scelta dell'utente); altrimenti la parte del percorso (`diskParts`: unità, `\\server` = elenco share, `/` su Unix; separatore alla cartella prima; dentro un archivio anche radice dell'archivio e cartelle interne) → `chdir(cartella, cartella successiva)`; cartella corrente e parentesi: nulla.
 - **Separatore mobile** (`split.go`): `panelsBox` è uno `splitFlex`; maniglia = bordo sinistro del lato destro, e bordo destro del lato sinistro se non mostra la barra di scorrimento; trascinamento con il mouse (proporzione in millesimi, arrotondata per eccesso), minimo 34 colonne per lato, doppio clic = metà e metà, solo per la sessione (scelte dell'utente: solo mouse, sessione, doppio clic); `fillPanels` all'avvio, con Ctrl+U e con l'albero.
+##### 5.30 Novità della v1.28
+- **Ordine della coda**: pulsanti **Up**, **Down**, **Run now** dopo Remove; nella lista Shift+↑/↓ (`queueMove`, scambio fra le attese) e Ctrl+Enter (`queueRunNow`). Run now: rifiutato se la prima è in `jobAsking`; altrimenti `opCtx.suspended` sulla prima (`waitIfPaused` attende con `paused` o `suspended`: anche a metà file), la scelta in testa e la sospesa subito dopo; `startNext` fa riprendere una prima sospesa (campioni azzerati). Più sospese insieme. Una sospesa fa la domanda sui file presenti solo quando riprende. Lista `— queued` / `— suspended at NN%` / `— cancelling…`. Remove su una sospesa la annulla; l'uscita annulla tutte le partite (5 s in tutto). Scelte dell'utente: pulsanti e tasti, sospensione immediata, subito dopo, più sospese.
 
 ### 6. Codice
 
@@ -444,6 +447,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 | scripts/make-small-icons.py | icone a 32 e 48 px disegnate a pixel (Pillow) |
 | v111_test.go | compilatore fissato, risorse Windows |
 | v112_test.go | schemi, unità, ordinamento, tasti, barra e clic, editor, conflitti, cancellazione definitiva |
+| v128_test.go | Run now con sospensione e ripresa (copie reali), Up/Down e Shift+↑/↓, Run now rifiutato durante le domande, Remove e uscita con sospese |
 | v127_test.go | parti del percorso, clic sul percorso (anche tagliato e negli archivi), trascinamento e doppio clic del separatore, maniglia e barra di scorrimento |
 | v126_test.go | totali delle cartelle, indice dei nomi, filtro della selezione uguali a prima; Alt+U ed estrazione della selezione |
 | v125_test.go | ricerca, vista piatta e preparazione delle copie in parallelo uguali al riferimento sequenziale; albero in background; `lowerInto` e testo fra due blocchi |
@@ -506,6 +510,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - icona e proprietà del file in Esplora risorse; effetto dei metadati su Defender (prima verifica con la Release 1.11);
 - v1.12: tipi di unità e bus USB, cancellazione su unità di rete, F4 con Notepad, clic sulla barra, decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9 e Ctrl+A nei terminali Windows (nella console classica Ctrl+A potrebbe essere intercettato dalla selezione del testo).
 
+- v1.28: Ctrl+Enter e Shift+↑/↓ nella lista del riquadro nei terminali Windows; Run now durante una copia grande verso una share.
 - v1.27: clic sul percorso e trascinamento del separatore nei terminali Windows.
 - v1.26 (**verificata dall'utente il 07/12/2026**): archivi grandi (ordinamento per dimensione, F5 di molte cartelle marcate, Alt+U), anche su una share.
 - v1.25 (**verificata dall'utente il 07/12/2026**): ricerca di un testo, vista piatta e preparazione di una copia su una share e su un disco meccanico; → nell'albero su una share lenta.

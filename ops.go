@@ -25,14 +25,18 @@ var errCancelled = errors.New("operation cancelled")
 type opCtx struct {
 	cancel atomic.Bool
 	paused atomic.Bool // v1.18: Pause in the progress dialog of copies and moves
-	errs   []string    // written by the workers (under errMu), read after they finish
-	errMu  sync.Mutex
-	total  atomic.Int64    // bytes expected (0 = unknown)
-	bytes  atomic.Int64    // bytes processed so far
-	files  atomic.Int64    // files processed so far
-	cur    atomic.Value    // string: current file or status line
-	phase  atomic.Value    // string: e.g. "Counting files…"
-	skip   map[string]bool // source files not to copy (conflicts answered "Skip"); set before copying
+	// suspended: v1.28, set by the queue when another job is moved to the front
+	// (Run now); separate from paused, so a job paused by the user stays paused
+	// when its turn comes back.
+	suspended atomic.Bool
+	errs      []string // written by the workers (under errMu), read after they finish
+	errMu     sync.Mutex
+	total     atomic.Int64    // bytes expected (0 = unknown)
+	bytes     atomic.Int64    // bytes processed so far
+	files     atomic.Int64    // files processed so far
+	cur       atomic.Value    // string: current file or status line
+	phase     atomic.Value    // string: e.g. "Counting files…"
+	skip      map[string]bool // source files not to copy (conflicts answered "Skip"); set before copying
 }
 
 func (o *opCtx) cancelled() bool { return o.cancel.Load() }
@@ -41,13 +45,16 @@ func (o *opCtx) cancelled() bool { return o.cancel.Load() }
 const pauseCheck = 100 * time.Millisecond
 
 // waitIfPaused blocks while the operation is paused (v1.18: Pause button of copies
-// and moves). It returns at once when the operation is cancelled, so Cancel works
-// during a pause.
+// and moves) or suspended by the queue (v1.28). It returns at once when the
+// operation is cancelled, so Cancel works during a pause.
 func (o *opCtx) waitIfPaused() {
-	for o.paused.Load() && !o.cancelled() {
+	for o.held() && !o.cancelled() {
 		time.Sleep(pauseCheck)
 	}
 }
+
+// held reports whether the operation must not go on: paused or suspended.
+func (o *opCtx) held() bool { return o.paused.Load() || o.suspended.Load() }
 
 func (o *opCtx) fail(path string, err error) {
 	if errors.Is(err, errCancelled) {

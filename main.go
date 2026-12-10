@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.27"
+const version = "1.28"
 
 type FM struct {
 	app     *tview.Application
@@ -1320,6 +1320,12 @@ func (fm *FM) transferPairs(j *job, pairs []copyPair, items []string, dest, verb
 			plan := o.scan(pairs, move)
 			o.total.Store(plan.total)
 			conflicts := plan.conflicts
+			if o.cancelled() {
+				return
+			}
+			// A job suspended by Run now (v1.28) asks its questions only when its
+			// turn comes back, not over the job that runs in its place.
+			o.waitIfPaused()
 			if o.cancelled() {
 				return
 			}

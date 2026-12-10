@@ -13,6 +13,12 @@ package main
 // F8 moves the focus to the pane: ↑↓ choose a waiting job, Pause/Resume and Cancel act
 // on the running job, Remove takes the chosen waiting job out of the queue; Esc or F8
 // go back to the panels. Everything also works with the mouse.
+//
+// v1.28: the order can be changed. Up and Down (Shift+↑/↓ in the list) move the chosen
+// waiting job; Run now (Ctrl+Enter) moves it to the front and starts it, and the job
+// that was running is suspended at once — also in the middle of a file — and put right
+// after it: it goes on from where it stopped when its turn comes back. Several jobs can
+// be suspended at the same time.
 
 import (
 	"fmt"
@@ -68,7 +74,8 @@ func (fm *FM) enqueue(title string, start func(j *job)) *job {
 	return j
 }
 
-// startNext starts the first job if it has not started yet.
+// startNext starts the first job if it has not started yet, or lets it go on if it
+// was suspended (v1.28).
 func (fm *FM) startNext() {
 	q := &fm.queue
 	if len(q.jobs) == 0 {
@@ -76,6 +83,12 @@ func (fm *FM) startNext() {
 		return
 	}
 	j := q.jobs[0]
+	if j.o != nil && j.o.suspended.Load() {
+		j.o.suspended.Store(false)
+		j.meter.samples = nil // speed and time left measured again, as after a pause
+		fm.refreshQueue()
+		return
+	}
 	if j.state != jobQueued {
 		return
 	}
@@ -163,7 +176,7 @@ type queuePane struct {
 	box    *tview.Flex
 	head   *tview.TextView // the current job: title, progress, current file
 	list   *tview.Table    // the waiting jobs
-	form   *tview.Form     // Pause/Resume, Cancel, Remove
+	form   *tview.Form     // Pause/Resume, Cancel, Remove, Up, Down, Run now
 	height int
 }
 
@@ -173,6 +186,9 @@ const (
 	resumeLabel = "Resume"
 	cancelLabel = "Cancel"
 	removeLabel = "Remove"
+	upLabel     = "Up"      // v1.28
+	downLabel   = "Down"    // v1.28
+	runNowLabel = "Run now" // v1.28
 )
 
 func (fm *FM) newQueuePane() *queuePane {
@@ -184,7 +200,10 @@ func (fm *FM) newQueuePane() *queuePane {
 	qp.form.SetBorderPadding(0, 0, 0, 0)
 	qp.form.AddButton(pauseLabel, fm.queuePause).
 		AddButton(cancelLabel, fm.queueCancel).
-		AddButton(removeLabel, fm.queueRemove)
+		AddButton(removeLabel, fm.queueRemove).
+		AddButton(upLabel, func() { fm.queueMove(-1) }).
+		AddButton(downLabel, func() { fm.queueMove(1) }).
+		AddButton(runNowLabel, fm.queueRunNow)
 	qp.box = tview.NewFlex().SetDirection(tview.FlexRow).
 		AddItem(qp.head, 3, 0, false).
 		AddItem(qp.list, 0, 1, false).
@@ -277,7 +296,7 @@ func (fm *FM) refreshQueue() {
 	sel, _ := qp.list.GetSelection()
 	qp.list.Clear()
 	for i, j := range q.jobs[1:] {
-		qp.list.SetCell(i, 0, tview.NewTableCell(tview.Escape(fmt.Sprintf("%d. %s — queued", i+2, j.title))).
+		qp.list.SetCell(i, 0, tview.NewTableCell(tview.Escape(fmt.Sprintf("%d. %s — %s", i+2, j.title, waitingState(j)))).
 			SetTextColor(colDim).SetExpansion(1))
 	}
 	if len(q.jobs) == 1 {
@@ -304,6 +323,25 @@ func (fm *FM) refreshQueue() {
 	} else {
 		qp.box.SetBorderColor(colPanelBorder)
 	}
+}
+
+// waitingState says how a job of the list stands: queued, suspended (v1.28, with how
+// far it had got), or being cancelled.
+func waitingState(j *job) string {
+	if j.o == nil {
+		return "queued"
+	}
+	if j.o.cancelled() {
+		return "cancelling…"
+	}
+	st := "suspended"
+	if total := j.o.total.Load(); total > 0 {
+		st += fmt.Sprintf(" at %d%%", int(float64(min(j.o.bytes.Load(), total))/float64(total)*100))
+	}
+	if j.o.paused.Load() {
+		st += ", paused"
+	}
+	return st
 }
 
 // jobLines are the 3 lines of the current job.
@@ -390,21 +428,89 @@ func (fm *FM) queueCancel() {
 	fm.refreshQueue()
 }
 
-// queueRemove takes the chosen waiting job out of the queue.
-func (fm *FM) queueRemove() {
+// chosen is the position in the queue of the job chosen in the list (0 if none: the
+// list shows the jobs from position 1).
+func (fm *FM) chosen() int {
 	q := &fm.queue
 	if len(q.jobs) < 2 || fm.qpane == nil {
-		return
+		return 0
 	}
 	row, _ := fm.qpane.list.GetSelection()
-	i := row + 1
-	if row < 0 || i >= len(q.jobs) {
+	if row < 0 || row+1 >= len(q.jobs) {
+		return 0
+	}
+	return row + 1
+}
+
+// queueRemove takes the chosen waiting job out of the queue. A suspended job (v1.28)
+// has work in the background: it is cancelled, and leaves the queue when it has
+// stopped (its half-written file is removed).
+func (fm *FM) queueRemove() {
+	q := &fm.queue
+	i := fm.chosen()
+	if i == 0 {
 		return
 	}
 	j := q.jobs[i]
+	if j.o != nil {
+		j.o.cancel.Store(true)
+		fm.notice = "Cancelling: " + j.title
+		fm.refreshQueue()
+		return
+	}
 	q.jobs = append(q.jobs[:i], q.jobs[i+1:]...)
 	j.finished = true
 	fm.notice = "Removed from the queue: " + j.title
+	fm.showQueue()
+}
+
+// queueMove moves the chosen waiting job one place up (-1) or down (+1) among the
+// waiting jobs (v1.28); the list keeps it chosen. To put a job before the running one
+// there is Run now.
+func (fm *FM) queueMove(delta int) {
+	q := &fm.queue
+	i := fm.chosen()
+	if i == 0 {
+		return
+	}
+	t := i + delta
+	switch {
+	case t < 1:
+		fm.notice = "Already the next one: Run now (Ctrl+Enter) starts it now"
+	case t >= len(q.jobs):
+		fm.notice = "Already the last one"
+	default:
+		q.jobs[i], q.jobs[t] = q.jobs[t], q.jobs[i]
+		fm.qpane.list.Select(t-1, 0)
+	}
+	fm.updateStatus()
+	fm.refreshQueue()
+}
+
+// queueRunNow moves the chosen waiting job to the front and starts it (v1.28); the
+// running job is suspended at once and comes right after it. While the current job is
+// still checking the folders or asking its questions it cannot be suspended.
+func (fm *FM) queueRunNow() {
+	q := &fm.queue
+	i := fm.chosen()
+	if i == 0 {
+		return
+	}
+	cur, j := q.jobs[0], q.jobs[i]
+	if cur.state == jobAsking {
+		fm.notice = "Run now: wait until “" + cur.title + "” has started (it is checking the folders or asking)"
+		fm.updateStatus()
+		return
+	}
+	if cur.o != nil && !cur.o.cancelled() {
+		cur.o.suspended.Store(true)
+	}
+	q.jobs = append(q.jobs[:i], q.jobs[i+1:]...)
+	q.jobs = append([]*job{j}, q.jobs...)
+	fm.notice = "Running now: " + j.title + " — suspended: " + cur.title
+	fm.qpane.list.Select(0, 0) // the suspended job, right after
+	fm.startNext()
+	fm.updateStatus()
 	fm.showQueue()
 }
 
@@ -461,6 +567,20 @@ func (fm *FM) queueKeys(ev *tcell.EventKey) *tcell.EventKey {
 		fm.setActive(fm.active, true)
 		fm.refreshQueue()
 		return nil
+	case tcell.KeyUp, tcell.KeyDown: // v1.28: Shift+↑/↓ move the chosen job
+		if ev.Modifiers()&tcell.ModShift != 0 && fm.app.GetFocus() == fm.qpane.list {
+			if ev.Key() == tcell.KeyUp {
+				fm.queueMove(-1)
+			} else {
+				fm.queueMove(1)
+			}
+			return nil
+		}
+	case tcell.KeyEnter: // v1.28: Ctrl+Enter runs the chosen job now
+		if ev.Modifiers()&tcell.ModCtrl != 0 && fm.app.GetFocus() == fm.qpane.list {
+			fm.queueRunNow()
+			return nil
+		}
 	case tcell.KeyTab, tcell.KeyBacktab:
 		if fm.app.GetFocus() == fm.qpane.list {
 			fm.app.SetFocus(fm.qpane.form)
@@ -477,8 +597,8 @@ func (fm *FM) queueKeys(ev *tcell.EventKey) *tcell.EventKey {
 }
 
 // quitQueue asks before quitting while jobs are running or queued; on Quit the
-// running job is cancelled (its half-written file is removed) and gofm stops when
-// it has returned, or after 5 seconds at most.
+// running job and the suspended ones (v1.28) are cancelled (their half-written files
+// are removed) and gofm stops when they have returned, or after 5 seconds at most.
 func (fm *FM) quitQueue() bool {
 	q := &fm.queue
 	if len(q.jobs) == 0 {
@@ -492,18 +612,30 @@ func (fm *FM) quitQueue() bool {
 		if c != "Quit" {
 			return
 		}
-		cur := q.jobs[0]
-		q.jobs = q.jobs[:1]
-		fm.queueCancel()
-		if cur.o == nil { // still asking: nothing runs in the background
+		var stops []chan struct{}
+		for i, j := range q.jobs {
+			switch {
+			case j.o != nil:
+				j.o.cancel.Store(true)
+				stops = append(stops, j.stopped)
+			case i == 0:
+				j.cancel = true // still asking: nothing runs in the background
+			}
+		}
+		if len(stops) == 0 {
 			fm.quitting = true
 			fm.app.Stop()
 			return
 		}
 		go func() {
-			select {
-			case <-cur.stopped:
-			case <-time.After(5 * time.Second):
+			deadline := time.After(5 * time.Second)
+		wait:
+			for _, ch := range stops {
+				select {
+				case <-ch:
+				case <-deadline:
+					break wait // 5 s in all, not 5 s for each job
+				}
 			}
 			fm.app.QueueUpdate(func() {
 				fm.quitting = true

@@ -2,6 +2,12 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.28 — 2026-12-10
+
+- **Order of the operations queue**: in the operations pane (F8) the waiting copies, moves and pastes can be reordered. **Up** / **Down** (or **Shift+↑/↓** in the list) move the chosen operation; **Run now** (or **Ctrl+Enter**) moves it to the front and starts it at once: the operation that was running is **suspended** immediately — also in the middle of a file — and put right after it, and it goes on from where it stopped when its turn comes back. Several operations can be suspended at the same time; the list shows them as *suspended at N%*. A suspended operation asks its questions (files that already exist) only when it runs again.
+- Remove on a suspended operation cancels it (its half-written file is removed); quitting cancels the suspended operations too.
+- While the running operation is still checking the folders or asking its questions, Run now waits (a message says so).
+
 ## 1.27 — 2026-12-07
 
 - **Click on the path** in the top border of a panel to go to that folder; the cursor lands on the folder you came from. Works inside archives too (folders of the archive, the archive root, the folders above it). The current folder and the part in brackets do nothing; on a path cut on the left, a click on `…` opens *Go to* (Alt+L) with the whole path.
