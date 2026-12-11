@@ -22,8 +22,10 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+	"reflect"
 	"strings"
 	"unicode/utf16"
+	"unsafe"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -48,6 +50,10 @@ type osClipboard interface {
 	seq() uint32
 	// clear empties the clipboard if its content is still the one of sequence number s.
 	clear(s uint32)
+	// setText replaces the clipboard with text (v1.29: Ctrl+C/X in the fields of the
+	// dialogs); text returns the text on the clipboard ("" if there is none).
+	setText(s string) error
+	text() (string, error)
 }
 
 // sysClip is Windows' clipboard (nil on other systems; the tests put a fake one).
@@ -129,6 +135,66 @@ func (fm *FM) paste() {
 		return
 	}
 	fm.transfer(items, p.dir, cut, func() { p.reload() })
+}
+
+// ---------- text in the fields of the dialogs (v1.29) ----------
+
+// In the fields of the dialogs (Rename, Go to, …) the text is selected with
+// Shift+arrows or the mouse; Ctrl+C copies the selection, Ctrl+X cuts it and Ctrl+V
+// pastes, with Windows' clipboard. tview's field keeps its own clipboard, with Ctrl+Q
+// for copying, and in Windows Terminal it does not recognise Ctrl+X/V (they arrive as
+// the letter with Ctrl): fieldClipboardKey connects the field to Windows' clipboard and
+// turns the key into the one tview expects.
+
+// fieldTextArea returns the text area inside a tview input field (an unexported
+// field of tview v0.42: nil if a new tview changes it; TestFieldClipboard checks it).
+func fieldTextArea(f *tview.InputField) *tview.TextArea {
+	v := reflect.ValueOf(f).Elem().FieldByName("textArea")
+	if !v.IsValid() || v.Type() != reflect.TypeOf((*tview.TextArea)(nil)) {
+		return nil
+	}
+	return reflect.NewAt(v.Type(), unsafe.Pointer(v.UnsafeAddr())).Elem().Interface().(*tview.TextArea)
+}
+
+// copyText puts text on Windows' clipboard (or gofm's own when it cannot be used).
+func (fm *FM) copyText(s string) {
+	fm.textClip = s
+	if sysClip != nil {
+		_ = sysClip.setText(s)
+	}
+}
+
+// pasteText is the text Ctrl+V inserts in a field: one line, since the fields have one.
+func (fm *FM) pasteText() string {
+	s := fm.textClip
+	if sysClip != nil {
+		if t, err := sysClip.text(); err == nil {
+			s = t
+		}
+	}
+	if i := strings.IndexAny(s, "\r\n"); i >= 0 {
+		s = s[:i]
+	}
+	return s
+}
+
+// fieldClipboardKey handles Ctrl+C/X/V (l) when a field has the focus: it returns the
+// key event for tview's field, or nil when the focus is not on a field.
+func (fm *FM) fieldClipboardKey(l byte) *tcell.EventKey {
+	f, ok := fm.app.GetFocus().(*tview.InputField)
+	if !ok {
+		return nil
+	}
+	if ta := fieldTextArea(f); ta != nil {
+		ta.SetClipboard(fm.copyText, fm.pasteText)
+	}
+	switch l {
+	case 'C':
+		return tcell.NewEventKey(tcell.KeyCtrlQ, 0, tcell.ModCtrl) // tview's copy
+	case 'X':
+		return tcell.NewEventKey(tcell.KeyCtrlX, 0, tcell.ModCtrl)
+	}
+	return tcell.NewEventKey(tcell.KeyCtrlV, 0, tcell.ModCtrl)
 }
 
 // pasteRoot is the root of the application (v1.29): gofm's pages, plus the paste of

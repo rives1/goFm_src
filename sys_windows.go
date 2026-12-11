@@ -438,6 +438,7 @@ var (
 
 const (
 	cfHDrop        = 15
+	cfUnicodeText  = 13
 	gmemMoveable   = 0x0002
 	dropEffectCopy = 1
 	dropEffectMove = 2
@@ -570,6 +571,45 @@ func (c *winClipboard) files() ([]string, bool, error) {
 		}
 	}
 	return paths, cut, nil
+}
+
+func (c *winClipboard) setText(s string) error {
+	if err := c.open(); err != nil {
+		return err
+	}
+	defer closeClipboard()
+	if r, _, err := procEmptyClipboard.Call(); r == 0 {
+		return err
+	}
+	u := utf16.Encode([]rune(s + "\x00"))
+	b := make([]byte, 2*len(u))
+	for i, v := range u {
+		b[2*i], b[2*i+1] = byte(v), byte(v>>8)
+	}
+	return setData(cfUnicodeText, b)
+}
+
+func (c *winClipboard) text() (string, error) {
+	if r, _, _ := procIsClipboardFormatAvailable.Call(cfUnicodeText); r == 0 {
+		return "", nil
+	}
+	if err := c.open(); err != nil {
+		return "", err
+	}
+	defer closeClipboard()
+	b, ok := readData(cfUnicodeText)
+	if !ok {
+		return "", nil
+	}
+	u := make([]uint16, 0, len(b)/2)
+	for i := 0; i+1 < len(b); i += 2 {
+		v := uint16(b[i]) | uint16(b[i+1])<<8
+		if v == 0 {
+			break
+		}
+		u = append(u, v)
+	}
+	return string(utf16.Decode(u)), nil
 }
 
 func (c *winClipboard) seq() uint32 {

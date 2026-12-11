@@ -17,6 +17,7 @@ type memClipboard struct {
 	paths  []string
 	cut    bool
 	n      uint32
+	txt    string
 	setErr error // setFiles fails with it
 	getErr error // files fails with it
 }
@@ -25,7 +26,7 @@ func (c *memClipboard) setFiles(paths []string, cut bool) error {
 	if c.setErr != nil {
 		return c.setErr
 	}
-	c.paths, c.cut = append([]string(nil), paths...), cut
+	c.paths, c.cut, c.txt = append([]string(nil), paths...), cut, ""
 	c.n++
 	return nil
 }
@@ -48,6 +49,22 @@ func (c *memClipboard) clear(s uint32) {
 
 // copyText is "something else copied", e.g. text in another program.
 func (c *memClipboard) copyText() { c.paths, c.cut = nil, false; c.n++ }
+
+func (c *memClipboard) setText(s string) error {
+	if c.setErr != nil {
+		return c.setErr
+	}
+	c.paths, c.cut, c.txt = nil, false, s
+	c.n++
+	return nil
+}
+
+func (c *memClipboard) text() (string, error) {
+	if c.getErr != nil {
+		return "", c.getErr
+	}
+	return c.txt, nil
+}
 
 // withClip gives the test a new fake clipboard (or none) and restores the previous one.
 func withClip(t *testing.T, c osClipboard) {
@@ -266,6 +283,67 @@ func TestCtrlCInDialog(t *testing.T) {
 	ui(func() {})
 }
 
+// In a field of a dialog Ctrl+C / Ctrl+X / Ctrl+V copy, cut and paste the selected
+// text with Windows' clipboard (both encodings of the keys).
+func TestFieldClipboard(t *testing.T) {
+	if fieldTextArea(tview.NewInputField()) == nil {
+		t.Fatal("tview's InputField has no textArea any more")
+	}
+	clip := &memClipboard{}
+	withClip(t, clip)
+	fm := newTestFM(t)
+	ui := runUI(t, fm)
+	var in *tview.InputField
+	send := func(ev *tcell.EventKey) {
+		fm.app.QueueEvent(ev)
+		time.Sleep(30 * time.Millisecond)
+	}
+	shiftLeft := func(n int) {
+		for i := 0; i < n; i++ {
+			send(tcell.NewEventKey(tcell.KeyLeft, 0, tcell.ModShift))
+		}
+	}
+	ui(func() {
+		fm.gotoDialog()
+		in = fm.app.GetFocus().(*tview.InputField)
+		in.SetText("alpha beta")
+	})
+	shiftLeft(4)
+	send(tcell.NewEventKey(tcell.KeyRune, 'c', tcell.ModCtrl)) // Windows Terminal
+	ui(func() {
+		if clip.txt != "beta" || in.GetText() != "alpha beta" || len(fm.modals) != 1 {
+			t.Errorf("Ctrl+C: clipboard %q, field %q", clip.txt, in.GetText())
+		}
+	})
+	send(tcell.NewEventKey(tcell.KeyEnd, 0, 0)) // after a copy the cursor stays at the start of the selection
+	shiftLeft(4)
+	send(tcell.NewEventKey(tcell.KeyCtrlX, 0, tcell.ModCtrl)) // classic console
+	ui(func() {
+		if clip.txt != "beta" || in.GetText() != "alpha " {
+			t.Errorf("Ctrl+X: clipboard %q, field %q", clip.txt, in.GetText())
+		}
+		clip.txt = "gamma\r\nsecond line" // copied in another program
+	})
+	send(tcell.NewEventKey(tcell.KeyRune, 'v', tcell.ModCtrl))
+	ui(func() {
+		if in.GetText() != "alpha gamma" {
+			t.Errorf("Ctrl+V: field %q", in.GetText())
+		}
+	})
+	// no Windows clipboard: gofm's own text
+	withClip(t, nil)
+	shiftLeft(5)
+	send(tcell.NewEventKey(tcell.KeyCtrlC, 0, tcell.ModCtrl))
+	send(tcell.NewEventKey(tcell.KeyEnd, 0, 0))
+	send(tcell.NewEventKey(tcell.KeyCtrlV, 0, tcell.ModCtrl))
+	ui(func() {
+		if fm.textClip != "gamma" || in.GetText() != "alpha gammagamma" {
+			t.Errorf("own clipboard: %q, field %q", fm.textClip, in.GetText())
+		}
+		closeAll(fm)
+	})
+}
+
 // The key bar and the key summary show Ctrl+C/X/V; Ctrl+O/I/P keep working.
 func TestClipboardKeysShown(t *testing.T) {
 	var bar []string
@@ -328,5 +406,15 @@ func TestWindowsClipboardReal(t *testing.T) {
 	c.clear(c.seq())
 	if got, _, _ := c.files(); got != nil {
 		t.Fatalf("not cleared: %q", got)
+	}
+	// text (fields of the dialogs)
+	if err := c.setText("città ✓ text"); err != nil {
+		t.Fatal(err)
+	}
+	if s, err := c.text(); err != nil || s != "città ✓ text" {
+		t.Fatalf("text: %q %v", s, err)
+	}
+	if got, _, _ := c.files(); got != nil {
+		t.Fatalf("files after text: %q", got)
 	}
 }

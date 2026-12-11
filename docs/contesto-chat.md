@@ -1,6 +1,6 @@
-# gofm — contesto per proseguire in una nuova chat (versione 1.29)
+# gofm — contesto per proseguire in una nuova chat (versione 1.30)
 
-> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.29**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
+> Da allegare all'inizio di una nuova chat. Contiene: stato del progetto, cose in sospeso, regole di lavoro, note tecniche sull'ambiente di sviluppo e, in fondo, le **specifiche compatte complete della 1.30**. Il dettaglio di ogni scelta, con motivazioni e storico, è in `docs/gofm-documentazione.md` nel repository.
 
 ## A. Dove sono le cose
 
@@ -8,20 +8,20 @@
 - **Copia locale** (PC dell'utente): `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`.
 - **Cartella dei pacchetti**: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\`, con `gofm-<versione>-windows.zip`, `.sha256`, `gofm-<versione>-repo.zip`, `gofm-<versione>-specifiche-compatte.md`, `gofm-<versione>-contesto-chat.md` e `microsoft-false-positive-submission.md`. Nel repository: `docs/contesto-chat.md`.
 - **Stato git all'11/12/2026**:
-  - inviate fino alla 1.25 (`origin/main` = `e488805`, controllato l'11/12/2026); commit `versione 1.26` (`813cfb8`), `versione 1.27` (`db70cfe`) e `versione 1.28` (`d6f1566`) con i loro tag;
-  - commit `versione 1.29` con tag annotato `v1.29` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
-- **SHA-256 dell'eseguibile**: nelle note della Release `v1.29` su GitHub e nel file `gofm-1.29-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
+  - inviate fino alla 1.29 (`origin/main` = `e7c6652`, controllato l'11/12/2026, con i tag fino a `v1.29`);
+  - commit `versione 1.30` con tag annotato `v1.30` (questo file è nel commit stesso). **Non** modificare commit o tag già inviati.
+- **SHA-256 dell'eseguibile**: nelle note della Release `v1.30` su GitHub e nel file `gofm-1.30-contesto-chat.md` della cartella dei pacchetti (qui non può stare: l'eseguibile incorpora il commit che contiene questo file).
 
 ## B. In sospeso
 
-1. **Push** di 1.26, 1.27, 1.28 e 1.29 (`git push --follow-tags`) e controllo delle Release (SHA-256 attesi sopra; CI verde).
-2. **Prove su Windows reale della 1.29**: **Ctrl+C/X/V** in Windows Terminal e nella console classica: copia/taglio in gofm e incolla in gofm, in Esplora e sul desktop; copia/taglio in Esplora (anche più file) e Ctrl+V in gofm; incolla di testo nelle finestre (Go to); Ctrl+C in una finestra; console classica senza bracketed paste (il percorso arriverebbe come tasti: lì Ctrl+P). **Della 1.28**: nel riquadro (F8) Up/Down e **Shift+↑/↓**, **Run now e Ctrl+Enter** (Ctrl+Enter si distingue da Invio solo se il terminale passa i modificatori: su Windows dovrebbe; altrimenti resta il pulsante) durante una copia grande, anche verso una share: la copia in corso si ferma subito (a metà file) e riprende al suo turno; più sospese; Remove di una sospesa; Ctrl+W con sospese. **Della 1.27 non è ancora arrivato l'esito** delle prove (clic sul percorso, separatore mobile); la 1.26 e precedenti sono verificate.
+1. **Push** della 1.30 (`git push --follow-tags`) e controllo delle Release (1.26–1.30) (SHA-256 attesi sopra; CI verde).
+2. **Prove su Windows reale della 1.30 e della 1.29**: **Ctrl+C/X/V** in Windows Terminal e nella console classica: copia/taglio in gofm e incolla in gofm, in Esplora e sul desktop; copia/taglio in Esplora (anche più file) e Ctrl+V in gofm; testo nei campi delle finestre (Rename, Go to): selezione con Shift+frecce o mouse, Ctrl+C/X verso un altro programma e Ctrl+V da un altro programma; Ctrl+C in una finestra; console classica senza bracketed paste (il percorso arriverebbe come tasti: lì Ctrl+P). **Della 1.28**: nel riquadro (F8) Up/Down e **Shift+↑/↓**, **Run now e Ctrl+Enter** (Ctrl+Enter si distingue da Invio solo se il terminale passa i modificatori: su Windows dovrebbe; altrimenti resta il pulsante) durante una copia grande, anche verso una share: la copia in corso si ferma subito (a metà file) e riprende al suo turno; più sospese; Remove di una sospesa; Ctrl+W con sospese. **Della 1.27 non è ancora arrivato l'esito** delle prove (clic sul percorso, separatore mobile); la 1.26 e precedenti sono verificate.
 3. **Nessuna richiesta aperta** oltre alle prove. La prossima versione dipende da nuove richieste dell'utente.
 4. **Scelte di Claude da confermare (1.29)**: nessun testo negli appunti (come Esplora; il terminale incolla comunque il percorso del file); incolla del terminale sui pannelli = Ctrl+V qualunque testo; Ctrl+V nell'albero e nel riquadro come Ctrl+P (avviso / nulla); dopo un taglio incollato appunti di Windows svuotati; se dopo la copia di gofm negli appunti entra altro, nulla da incollare; copia interna come riserva quando gli appunti sono occupati. (1.28) tasti Shift+↑/↓ e Ctrl+Enter nella lista; Run now rifiutato (con avviso) mentre l'operazione in corso controlla le cartelle o fa le sue domande; la sospensione è separata dalla pausa (una sospesa messa in pausa dall'utente resta in pausa quando riprende); Remove su una sospesa la annulla (il file a metà viene rimosso); una sospesa fa la domanda sui file presenti solo quando riprende. (1.27) separatore dopo un nome = quel nome; clic sul percorso attiva il pannello; minimo 34 colonne; Go to da `…` con la cartella del pannello.
 5. **Defender**: chiuso il 07/12/2026: le versioni recenti non vengono più segnalate; nessuna segnalazione a Microsoft, firma del codice non richiesta.
 6. **Font**: domanda chiusa il 07/12/2026 (risposta E: l'alternativa a Cascadia Mono NF non serve più).
 7. **File dei punti aperti**: `gofm-punti-aperti.md` nella cartella dei pacchetti, compilato dall'utente il 07/12/2026 e applicato nella 1.23 (push 1.22 fatto, `build.cmd` già tolto, tre file recuperati).
-9. **Test instabile su Windows** (visto l'11/12/2026, anche sulla 1.28): `TestFolderSortBySizeArchive` fallisce spesso nella pulizia (`a.zip` ancora aperto: "being used by another process"); non legato alla 1.29, da correggere in un commit separato se l'utente lo chiede; può rendere rossa la CI su Windows.
+9. **Test instabile su Windows** (visto l'11/12/2026, anche sulla 1.28 e nella 1.30): `TestFolderSortBySizeArchive` fallisce spesso nella pulizia (`a.zip` ancora aperto: "being used by another process"); non legato alla 1.29, da correggere in un commit separato se l'utente lo chiede; può rendere rossa la CI su Windows.
 8. **Ambiente cloud** (dalla 1.22, sessioni non collegate al PC): Go 1.27.3 da `actions/go-versions`, moduli `golang.org/x/*` e `gopkg.in/*` da un proxy locale ricostruito dalle copie GitHub (`mkzip` con `golang.org/x/mod/zip.CreateFromDir`; nelle pseudo-versioni `vX.Y.Z-dev.0.<data>-<commit>` la data segue un punto), `go mod verify` superato; commit e tag creati nel cloud e portati nella copia locale con un **bundle git** (`git fetch <bundle> "refs/tags/v<x>:refs/tags/v<x>"` e `git merge --ff-only v<x>`), così il commit è identico e il pacchetto si compila nel cloud.
 
 ## C. Regole di lavoro (fissate dall'utente)
@@ -58,6 +58,7 @@
 | 1.9 | icone per tipo di file (Nerd Font / simboli, Alt+I) |
 | 1.10 | correzione del focus alla chiusura delle finestre; seconda conferma per cartelle con sottocartelle; riepilogo dei tasti; F12 per nome+dimensione+data; Release GitHub con pacchetto |
 | 1.11 | Go 1.27.3 fissato; metadati Windows (versione, manifest, icona); build riproducibile; nota sui falsi positivi degli antivirus |
+| 1.30 | testo nei campi delle finestre: Ctrl+C/X/V sulla parte selezionata con gli appunti di Windows |
 | 1.29 | Ctrl+C/X/V con gli appunti di Windows condivisi con Esplora (nei due sensi; Ctrl+O/I/P restano); incolla del terminale = Ctrl+V; Ctrl+C in una finestra non chiude più gofm |
 | 1.28 | ordine della coda: Up/Down (Shift+↑/↓), Run now (Ctrl+Enter) che sospende subito l'operazione in corso e la riprende al suo turno; più sospese |
 | 1.27 | clic sul percorso per andare a una cartella (`…` = Go to); separatore mobile fra i pannelli (mouse, doppio clic = metà, minimo 34 colonne, sessione) |
@@ -79,9 +80,9 @@
 
 ---
 
-## Specifiche compatte 1.29
+## Specifiche compatte 1.30
 
-Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.29-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
+Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel repository <https://github.com/rives1/goFm_src> (copia locale: `C:\Users\ammin\Documents\Claude CLI\gofm-repo\goFm_src`) e in `gofm-1.30-repo.zip`; la documentazione estesa (con motivazioni, storico e prompt di rigenerazione) è in `docs/gofm-documentazione.md`.
 
 ### 0. Regole di lavoro
 
@@ -100,7 +101,7 @@ Riepilogo per riprendere il lavoro in una nuova chat. Il codice completo è nel 
 
 File manager a **doppio pannello** per il terminale di Windows (Windows Terminal consigliato, funziona anche nella console classica), stile Norton/Midnight/Total Commander. **Go** (minimo 1.24; release compilate con **Go 1.27.3**, fissato in `go.mod` con `toolchain go1.27.3` e nei workflow), un solo eseguibile senza dipendenze: `gofm.exe` (x64, circa 7 MB; nessuna build ARM64 dalla v1.19). Librerie: tview v0.42, tcell v2.13.10, uniseg, bodgit/sevenzip v1.6 (7z in sola lettura), fsnotify v1.8, x/sys, x/text. Compila e gira anche su Linux e macOS, per sviluppo e test.
 
-Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.29 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
+Avvio: `gofm [left_folder] [right_folder]`; `-h`, `--help` o `/?` stampa `gofm 1.30 — usage: …`. Senza argomenti riapre le ultime cartelle (§5.13).
 
 ### 2. Interfaccia
 
@@ -404,6 +405,8 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 ##### 5.29 Novità della v1.27
 - **Clic sul percorso** (`title.go`): clic sinistro sulla riga del bordo superiore → `titleClick(x)`: colonna → runa del titolo mostrato (`titleShown`, `titleCut`); `…` di un percorso tagliato → Go to (Alt+L) con la cartella del pannello (scelta dell'utente); altrimenti la parte del percorso (`diskParts`: unità, `\\server` = elenco share, `/` su Unix; separatore alla cartella prima; dentro un archivio anche radice dell'archivio e cartelle interne) → `chdir(cartella, cartella successiva)`; cartella corrente e parentesi: nulla.
 - **Separatore mobile** (`split.go`): `panelsBox` è uno `splitFlex`; maniglia = bordo sinistro del lato destro, e bordo destro del lato sinistro se non mostra la barra di scorrimento; trascinamento con il mouse (proporzione in millesimi, arrotondata per eccesso), minimo 34 colonne per lato, doppio clic = metà e metà, solo per la sessione (scelte dell'utente: solo mouse, sessione, doppio clic); `fillPanels` all'avvio, con Ctrl+U e con l'albero.
+##### 5.32 Novità della v1.30
+- **Testo nei campi delle finestre** (`fieldClipboardKey`, su segnalazione dell'utente dopo la 1.29): con il focus su un `InputField`, Ctrl+C/X/V agiscono sul testo selezionato (Shift+frecce o mouse) con gli appunti di Windows (`setText`/`text`, `CF_UNICODETEXT`): il `TextArea` interno del campo (campo non esportato di tview v0.42, letto con reflect+unsafe; un test lo controlla) riceve `SetClipboard(fm.copyText, fm.pasteText)` e il tasto diventa `KeyCtrlQ` / `KeyCtrlX` / `KeyCtrlV` (in Windows Terminal arrivano come lettera con Ctrl, che tview non riconosce); incolla solo la prima riga; senza appunti di Windows `FM.textClip`.
 ##### 5.31 Novità della v1.29
 - **Ctrl+C/X/V** = Ctrl+O/I/P (che restano); barra `Ctrl+C Copy · Ctrl+X Cut · Ctrl+V Paste`. **Appunti di Windows** (`osClipboard`, `sysClip`; `winClipboard` in `sys_windows.go`, `nil` altrove, `memClipboard` nei test da `TestMain`): `CF_HDROP` (DROPFILES di 20 byte, `fWide` = 1) + `Preferred DropEffect` (5 copia, 2 taglio), nessun testo; `OpenClipboard` con 20 tentativi da 10 ms, blocchi `GlobalAlloc` copiati con `RtlMoveMemory`. Avvisi `… copied — Ctrl+V pastes them into the folder of the active panel (or in Explorer)`, `… cut — Ctrl+V moves them …`, `Nothing to paste: copy with Ctrl+C or cut with Ctrl+X first`. Ctrl+V: file degli appunti di Windows (anche da Esplora); altrimenti copia interna, salvo che il numero di sequenza degli appunti sia cambiato dopo la copia di gofm; dopo un taglio dagli appunti `clear` se la sequenza non è cambiata. **Incolla del terminale**: `EnablePaste(true)`, radice `pasteRoot` (incorpora `*tview.Pages`): sulla pagina `main` = Ctrl+V, altrimenti testo al campo. **Ctrl+C con una finestra aperta**: copia dell'evento (tview si ferma solo sull'originale). Scelte dell'utente: versione 1.29, appunti di Windows, Ctrl+O/I/P mantenuti.
 ##### 5.30 Novità della v1.28
@@ -516,6 +519,7 @@ La freccia indica il pannello che cambia; nella direzione opposta non succede nu
 - icona e proprietà del file in Esplora risorse; effetto dei metadati su Defender (prima verifica con la Release 1.11);
 - v1.12: tipi di unità e bus USB, cancellazione su unità di rete, F4 con Notepad, clic sulla barra, decodifica di Alt+F7, Ctrl+F7, Ctrl+F2, Ctrl+F9 e Ctrl+A nei terminali Windows (nella console classica Ctrl+A potrebbe essere intercettato dalla selezione del testo).
 
+- v1.30: testo nei campi delle finestre (selezione con Shift+frecce e mouse, Ctrl+C/X/V da e verso altri programmi) nei terminali Windows. Verificati qui: appunti di testo reali (test).
 - v1.29: Ctrl+C/X/V in Windows Terminal e nella console classica; scambio con Esplora nei due sensi (copia e taglio, più file, desktop); console senza bracketed paste. Verificati qui su Windows 11: appunti reali (test) e scambio con il formato .NET/Esplora nei due sensi.
 - v1.28: Ctrl+Enter e Shift+↑/↓ nella lista del riquadro nei terminali Windows; Run now durante una copia grande verso una share.
 - v1.27: clic sul percorso e trascinamento del separatore nei terminali Windows.

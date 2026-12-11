@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.29"
+const version = "1.30"
 
 type FM struct {
 	app     *tview.Application
@@ -50,6 +50,7 @@ type FM struct {
 
 	quitting   bool       // Ctrl+W or Alt+Q pressed
 	clip       *clipboard // Ctrl+O / Ctrl+I, pasted with Ctrl+P (v1.16)
+	textClip   string     // v1.29: text copied in a field when Windows' clipboard cannot be used
 	lastPrefix string     // last prefix of Ctrl+K in this session (v1.16)
 
 	saved     savedState // last state written to disk
@@ -422,9 +423,13 @@ func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 		if l, ok := ctrlLetter(ev); ok && l == 'L' { // v1.22: with a dialog open, only repaint
 			fm.app.Sync()
 			return nil
-		} else if ok && l == 'C' {
-			// v1.29: tview stops the program on Ctrl+C when the capture returns the
-			// event itself; a copy of it goes on to the dialog instead
+		} else if ok && (l == 'C' || l == 'X' || l == 'V') {
+			// v1.29: in a field, copy, cut and paste the text with Windows' clipboard
+			if fev := fm.fieldClipboardKey(l); fev != nil {
+				return fev
+			}
+			// tview stops the program on Ctrl+C when the capture returns the event
+			// itself; a copy of it goes on to the dialog instead
 			return tcell.NewEventKey(ev.Key(), ev.Rune(), ev.Modifiers())
 		}
 		return ev

@@ -191,6 +191,8 @@ Since 1.29 this is **Windows' clipboard**, the one Explorer uses: files copied o
 
 Windows Terminal and the classic console keep Ctrl+V for themselves: with files on the clipboard they paste a path into the program. gofm takes any paste on the panels as Ctrl+V and reads the files from the clipboard, not the pasted text; in a dialog (Go to, Rename, …) a paste still inserts the text. If Ctrl+V does nothing in your terminal, **Ctrl+P** always works. Ctrl+C no longer closes gofm from a dialog.
 
+In the **text fields of the dialogs** (Rename, Go to, Find, …) select part of the text with **Shift+←/→** (also Shift+Home/End) or by dragging the mouse: **Ctrl+C** copies it and **Ctrl+X** cuts it to Windows' clipboard, ready to be pasted in any program; **Ctrl+V** pastes text copied anywhere (the first line, since the fields have one).
+
 ## Adding a prefix (Ctrl+K)
 
 Ctrl+K asks for a text and puts it **before the names** of the marked files and folders (or of the item under the cursor when nothing is marked), e.g. `2026_` turns `report.pdf` into `2026_report.pdf`. The dialog shows a **preview** of the first new names. The field proposes the **last prefix used** since gofm was started (it is not kept after quitting). An empty text cancels; characters that names cannot contain (`\ / : * ? " < > |`) cannot be typed. An item whose new name **already exists** is not renamed: the others are, and a message lists the skipped ones. Afterwards nothing is marked. In the flat view each item stays in its own subfolder.

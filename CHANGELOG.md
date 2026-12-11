@@ -2,6 +2,10 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.30 — 2026-12-11
+
+- **Text in the fields of the dialogs** (Rename, Go to, Find, …): select part of the text with Shift+arrows or the mouse, then **Ctrl+C** copies it and **Ctrl+X** cuts it to Windows' clipboard, so it can be pasted in any program; **Ctrl+V** pastes text from Windows' clipboard (one line). Before, the field kept its own clipboard, with Ctrl+Q.
+
 ## 1.29 — 2026-12-11
 
 - **Ctrl+C, Ctrl+X, Ctrl+V**: copy, cut and paste files and folders with the usual Windows keys. Ctrl+O, Ctrl+I and Ctrl+P keep working and do the same; the key bar and the key summary (Ctrl+F2) show the new keys.
