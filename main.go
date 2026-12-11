@@ -15,7 +15,7 @@ import (
 	"github.com/rivo/tview"
 )
 
-const version = "1.28"
+const version = "1.29"
 
 type FM struct {
 	app     *tview.Application
@@ -149,7 +149,7 @@ func newFM(leftDir, rightDir string, st savedState) *FM {
 		AddItem(fm.keybar, 1, 0, false)
 
 	fm.pages.AddPage("main", fm.root, true, true)
-	fm.app.SetRoot(fm.pages, true).EnableMouse(true)
+	fm.app.SetRoot(&pasteRoot{Pages: fm.pages, fm: fm}, true).EnableMouse(true).EnablePaste(true) // v1.29: paste = Ctrl+V
 	fm.app.SetInputCapture(fm.keys)
 	fm.app.SetBeforeDrawFunc(func(screen tcell.Screen) bool {
 		// Underline cursor (as the classic Windows console) instead of the terminal's I-beam.
@@ -422,6 +422,10 @@ func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 		if l, ok := ctrlLetter(ev); ok && l == 'L' { // v1.22: with a dialog open, only repaint
 			fm.app.Sync()
 			return nil
+		} else if ok && l == 'C' {
+			// v1.29: tview stops the program on Ctrl+C when the capture returns the
+			// event itself; a copy of it goes on to the dialog instead
+			return tcell.NewEventKey(ev.Key(), ev.Rune(), ev.Modifiers())
 		}
 		return ev
 	}
@@ -469,7 +473,7 @@ func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 
 	// Ctrl+B: flat view; Ctrl+A: mark all, or invert the marks; Ctrl+T: tree view;
 	// Ctrl+K: add a prefix to the names (v1.14); Ctrl+O copy, Ctrl+I cut, Ctrl+P paste,
-	// Ctrl+W quit (v1.16); Ctrl+R capitalize the words of the names, Ctrl+U swap the
+	// Ctrl+W quit (v1.16); Ctrl+C copy, Ctrl+X cut, Ctrl+V paste (v1.29, same as O/I/P); Ctrl+R capitalize the words of the names, Ctrl+U swap the
 	// panels (v1.18). Other Ctrl+letters are not used (drives moved to
 	// Shift+letter).
 	if l, ok := ctrlLetter(ev); ok {
@@ -487,11 +491,11 @@ func (fm *FM) keys(ev *tcell.EventKey) *tcell.EventKey {
 			fm.capitalizeNames()
 		case 'U':
 			fm.swapPanels()
-		case 'O':
+		case 'O', 'C':
 			fm.clipboardPut(false)
-		case 'I':
+		case 'I', 'X':
 			fm.clipboardPut(true)
-		case 'P':
+		case 'P', 'V':
 			fm.paste()
 		case 'W':
 			fm.quit()

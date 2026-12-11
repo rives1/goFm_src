@@ -22,6 +22,9 @@ import (
 
 func listDrives() []string { return nil }
 
+// newSysClipboard: Windows' clipboard only (v1.29); elsewhere gofm's own copy is used.
+func newSysClipboard() osClipboard { return nil }
+
 func driveKind(root string) driveType { return driveLocal }
 
 // No default editor outside Windows: set GOFM_EDITOR.

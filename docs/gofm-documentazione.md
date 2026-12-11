@@ -1,6 +1,6 @@
 # gofm — Documentazione di progetto e specifiche
 
-**Versione documentata:** 1.28 · **Data:** 10/12/2026 · **Licenza:** MIT, © 2026 rives
+**Versione documentata:** 1.29 · **Data:** 11/12/2026 · **Licenza:** MIT, © 2026 rives
 **Linguaggio:** Go (minimo 1.24; release compilate con **Go 1.27.3**) · **Piattaforma bersaglio:** Windows 64 bit x64 (su ARM tramite l'emulazione x64 di Windows 11; build ARM64 fino alla v1.18) · **Interfaccia:** inglese
 
 ---
@@ -81,7 +81,7 @@ Avvio:
 gofm.exe                        :: entrambi i pannelli nella cartella corrente
 gofm.exe C:\Progetti D:\Backup  :: pannello sinistro e destro
 gofm.exe \\nas                  :: un pannello sull'elenco delle share di \\nas
-gofm.exe -h | --help | /?       :: stampa "gofm 1.28 — usage: gofm [left_folder] [right_folder]"
+gofm.exe -h | --help | /?       :: stampa "gofm 1.29 — usage: gofm [left_folder] [right_folder]"
 ```
 
 Un argomento non valido (inesistente o non cartella) viene sostituito dalla cartella corrente.
@@ -107,7 +107,7 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Specchio del percorso | **Ctrl+→ nel pannello sinistro, Ctrl+← nel destro**: la freccia indica il pannello che cambia; nella direzione opposta non succede nulla | Richiesta dell'utente (v1.3); gesto direzionale, Alt+E resta come equivalente non direzionale. |
 | Confronto cartelle | **F12**, **solo file** (le cartelle sono ignorate). Dalla v1.10 per **nome, dimensione e data**: seleziona i mancanti dall'altro lato e, per i file presenti in entrambi, **solo la copia più recente**; stessa data e dimensione diversa → entrambe. **Tolleranza 2 s** sulla data | Scelte dell'utente (v1.4: solo nome e mancanti; v1.10: nome+data+dimensione, la più recente, 2 s). Selezionare la sola copia più recente rende sicuro F5 subito dopo (come la sincronizzazione di Total Commander). 2 s è la risoluzione delle date su FAT/exFAT e su molti NAS; uno scarto di **1 ora esatta** (ora legale su FAT) resta una differenza: ignorarlo nasconderebbe anche modifiche reali. |
 | Aiuto | F1 non fa nulla (dalla v1.4). Riepilogo dei tasti: **Alt+F1** nella v1.10–1.11 (escludeva i tasti della barra), **Ctrl+F2** dalla v1.12, con **tutti** i tasti | Scelte dell'utente (v1.4, v1.10, v1.12). Dalla v1.12 la barra cambia con la larghezza della finestra, quindi escludere i suoi tasti non avrebbe più senso; un test verifica che ogni voce della barra sia nel riepilogo. |
-| Barra dei tasti (v1.12) | Voci per **priorità** (operazioni prima: F4 Edit, F6 Move, Del Delete, F9 Zip, F12 Compare, F8 Queue (v1.19), Ctrl+A Select, Ctrl+O Copy, Ctrl+I Cut, Ctrl+P Paste (v1.16), Ctrl+T Tree, Ctrl+K Prefix (v1.14), Ctrl+B Flat, Alt+F7 Find, Ctrl+F7 Filter, Alt+U Extract, Alt+V Drives, Ctrl+F2 Keys, Alt+O Sort, Alt+D Reverse, Alt+H Hidden, Ctrl+F9 Colours, Alt+I Icons, Shift+X Drive X:, Alt+L Go to), **quante ne entrano**; F2, F3, F5, F7, F10 **mai**; **clic del mouse** su una voce = pressione del tasto | Scelte dell'utente (v1.12). Le voci si fermano alla prima che non entra, così l'ordine resta prevedibile. Shift+X è solo un'indicazione (26 tasti): il clic non fa nulla. |
+| Barra dei tasti (v1.12) | Voci per **priorità** (operazioni prima: F4 Edit, F6 Move, Del Delete, F9 Zip, F12 Compare, F8 Queue (v1.19), Ctrl+A Select, Ctrl+C Copy, Ctrl+X Cut, Ctrl+V Paste (v1.29; Ctrl+O/I/P dalla v1.16 alla v1.28), Ctrl+T Tree, Ctrl+K Prefix (v1.14), Ctrl+B Flat, Alt+F7 Find, Ctrl+F7 Filter, Alt+U Extract, Alt+V Drives, Ctrl+F2 Keys, Alt+O Sort, Alt+D Reverse, Alt+H Hidden, Ctrl+F9 Colours, Alt+I Icons, Shift+X Drive X:, Alt+L Go to), **quante ne entrano**; F2, F3, F5, F7, F10 **mai**; **clic del mouse** su una voce = pressione del tasto | Scelte dell'utente (v1.12). Le voci si fermano alla prima che non entra, così l'ordine resta prevedibile. Shift+X è solo un'indicazione (26 tasti): il clic non fa nulla. |
 | Tasti cambiati (v1.12) | Ricerca **Alt+S → Alt+F7**; filtro **Alt+F → Ctrl+F7**; seleziona tutto/inverti **Ctrl+A** (tolti `*` e Alt+A); F8 non cancella più (solo **Canc**; dalla v1.19 apre il riquadro delle operazioni); **F4** editor; **Alt+D** inverte l'ordinamento; **Ctrl+F9** schemi di colori | Richieste dell'utente (v1.12). Le combinazioni Ctrl/Alt di un tasto funzione non assegnate non fanno nulla, così Ctrl+F7 non ricade mai su F7. `*` ora va alla ricerca digitando come ogni altro carattere (e non trova nulla). |
 | Ctrl+A | Nessuna selezione → **seleziona file e cartelle**; selezione presente → **inverte** | Scelta dell'utente (v1.12): come il vecchio `*` per la selezione completa, con l'inversione di Alt+A al posto della deselezione. |
 | Editor (F4) | **Notepad**, oppure `editor` in **`gofm.ini`** (v1.13), oppure il comando nella variabile **`GOFM_EDITOR`**, che prevale (percorso, eventualmente tra virgolette, più argomenti); avviato **staccato** dalla console (`DETACHED_PROCESS`), senza attenderlo | Scelta dell'utente (v1.12). Staccarlo impedisce che un programma da console (es. `code.cmd`) scriva sullo schermo di gofm; per lo stesso motivo gli editor da terminale non sono supportati. Le modifiche salvate compaiono con l'aggiornamento automatico. |
@@ -117,6 +117,7 @@ Ogni scelta è stata presa con l'utente o motivata esplicitamente.
 | Cancellazione sulle unità di rete (v1.12) | Percorsi UNC e unità mappate: **cancellazione definitiva** (`removeTree`), con conferma esplicita (`PERMANENTLY`; pulsante predefinito `Cancel` nella v1.12, `Delete` dalla v1.13, impostabile); unità locali: Cestino | Richiesta dell'utente (v1.12). Le cartelle di rete non hanno Cestino: Windows le cancellerebbe comunque in modo definitivo, ma con un proprio avviso dopo la conferma di gofm; ora la conferma di gofm dice la verità prima. |
 | Programma portatile (v1.13) | `gofm.ini` e `state.json` **nella cartella dell'eseguibile** (`os.Executable` + `EvalSymlinks`), non più in `%APPDATA%\gofm`. Se la cartella **non è scrivibile** non si salva nulla (né stato né impostazioni): i file già presenti si leggono, nessuno viene creato o aggiornato, avviso all'avvio. Nessuna migrazione dal vecchio `state.json`. `GOFM_STATE` e `GOFM_CONFIG` sostituiscono i due percorsi | Richiesta dell'utente (v1.13), con le scelte sul ripiego e sulla migrazione. La scrivibilità si verifica **creando un file di prova**: su Windows i permessi (ACL) non si vedono nei bit del file, e con il manifest *asInvoker* la virtualizzazione di UAC è disattivata, quindi una scrittura in `C:\Program Files` fallisce davvero invece di finire nel VirtualStore. Il profilo di Windows Terminal resta nella cartella `Fragments`: Windows Terminal lo legge solo lì. Interpretazione da confermare: un `gofm.ini` messo a mano in una cartella di sola lettura viene letto. |
 | File di impostazioni `gofm.ini` (v1.13) | Testo `chiave = valore`, commenti `#`/`;`, sezioni ignorate, chiavi e valori senza maiuscole, virgolette facoltative; **creato commentato** se manca (righe CRLF, molti commenti per ogni parametro), **mai riscritto** da gofm; separato da `state.json`. Chiavi: `editor`, `colorScheme`, `icons`, `showHidden`, `sortBy`, `deleteDefault`, `networkDelete`, `networkDeleteDefault`. Letto all'avvio e con **Alt+R**, che applica **solo i valori cambiati nel file**. `GOFM_EDITOR` prevale su `editor` | Scelte dell'utente (v1.13). Formato INI perché ammette commenti ed è facile da modificare in Notepad (JSON non ha commenti); nessuna libreria aggiuntiva. File separato da `state.json` perché gofm scrive lo stato a ogni cambio di cartella e cancellerebbe i commenti dell'utente. Con Alt+R si applica solo ciò che è cambiato nel file, altrimenti un semplice aggiornamento annullerebbe Alt+H, Alt+O, Ctrl+F9 o Alt+I. `colorScheme` e `icons` non impostati = ultima scelta salvata in `state.json`; impostati = valgono a ogni avvio. Valori sbagliati e chiavi sconosciute: avviso nella barra di stato con il numero di riga, le altre righe valgono. |
+| Ctrl+C/X/V e appunti di Windows (v1.29) | **Ctrl+C** copia, **Ctrl+X** taglia, **Ctrl+V** incolla (Ctrl+O/I/P restano, identici). Gli elementi vanno negli **appunti di Windows** come li mette Esplora risorse: `CF_HDROP` + `Preferred DropEffect` (5 copia, 2 taglia), **nessun testo**; Ctrl+V legge `CF_HDROP` (anche file copiati o tagliati in Esplora; taglio = spostamento, poi appunti svuotati se non sono cambiati). La copia interna di gofm resta come riserva se gli appunti non si possono usare (occupati) e fuori da Windows; se dopo la copia di gofm negli appunti è entrato altro, nulla da incollare. **Incolla del terminale** (bracketed paste, `EnablePaste`): sui pannelli = Ctrl+V, qualunque sia il testo; nelle finestre il testo va al campo. Ctrl+C in una finestra non chiude più il programma | Richiesta dell'utente (v1.29); appunti di Windows (contro tasti solo interni) e Ctrl+O/I/P mantenuti scelti dall'utente; numero di versione 1.29 confermato (la richiesta diceva 1.28.0, già usata). Nella v1.16 Ctrl+V era stato scartato perché i terminali lo usano per incollare e tcell su Windows non segnalava l'incolla; dalla tcell 2.13 su Windows si usano le sequenze VT (`tscreen`), con il bracketed paste, e Windows Terminal e la console, con dei file negli appunti, incollano un percorso: l'incolla arriva quindi a gofm, che lo tratta come Ctrl+V. Niente testo negli appunti per comportarsi come Esplora (che lo ha tolto per problemi di compatibilità) e perché non serve al terminale. Lettura e scrittura con le API Win32 (§8.1) senza librerie nuove; i test usano appunti finti (`memClipboard`) per non toccare quelli dell'utente. tview chiude il programma con Ctrl+C se la cattura restituisce l'evento originale: con una finestra aperta ora ne passa una copia. |
 | Ordine della coda (v1.28) | Nel riquadro delle operazioni: **Up**/**Down** (anche Shift+↑/↓ nella lista) spostano l'operazione scelta fra quelle in attesa; **Run now** (anche Ctrl+Enter) la porta in cima e la avvia: quella in corso viene **sospesa subito**, anche a metà di un file, e messa **subito dopo**; riprende da dove si era fermata quando torna il suo turno. **Più operazioni sospese** insieme. Una sospesa fa le sue domande solo quando riprende. Run now non è possibile mentre l'operazione in corso controlla le cartelle o fa le sue domande | Richiesta dell'utente (v1.28); pulsanti e tasti, sospensione immediata, posizione subito dopo e più sospese insieme scelti dall'utente fra le alternative (solo pulsanti / solo tasti; a fine file; in fondo alla coda; una alla volta). La sospensione è un secondo stato accanto alla pausa (`opCtx.suspended`), così una sospesa che l'utente aveva messo in pausa resta in pausa quando riprende. |
 | Clic sul percorso (v1.27) | Un clic su una cartella del percorso nel bordo superiore porta il pannello lì, con il cursore sulla cartella da cui si viene; anche dentro gli archivi (cartelle interne, radice dell'archivio, cartelle sopra). Cartella corrente e parte tra parentesi: nulla. Clic su `…` di un percorso tagliato: **Go to (Alt+L)** con il percorso completo | Richiesta dell'utente (v1.27); comportamento su `…` scelto dall'utente fra Go to, salire di un livello oltre la parte visibile, nulla. Il separatore che segue una cartella appartiene a quella cartella. |
 | Separatore mobile (v1.27) | Il bordo fra i pannelli si **trascina con il mouse**; **doppio clic** = metà e metà; larghezza **solo per la sessione**, tenuta come proporzione (segue la finestra); minimo 34 colonne per lato; vale anche con l'albero e dopo Ctrl+U. Maniglia: bordo sinistro del pannello destro, e bordo destro del pannello sinistro solo se quel pannello non mostra la barra di scorrimento | Richiesta dell'utente (v1.27); solo mouse (nessun tasto), solo sessione e doppio clic scelti dall'utente. 34 colonne = bordi + marca e icona + nome di 6 celle + dimensione + data: sotto, le colonne venivano tagliate (visto nella prova dal vivo). Il bordo destro del pannello sinistro è anche la barra di scorrimento (v1.15): lì vince la barra. |
@@ -240,7 +241,7 @@ Le colonne fisse sono separate da ` │ ` e scritte in `#7F8FB4`; il nome in `#D
 
 Primitiva propria (`keyBar`, `keybar.go`, v1.12). Sfondo della barra dello schema; per ogni voce il tasto (testo `keyFg` su `keyBg`, nello schema navy `#06122E` su `#2AB3C8`) seguito dall'etichetta, poi uno spazio; un carattere di margine a sinistra.
 
-- **Voci in ordine di priorità** (`keybarItems`, v1.18): `F4 Edit · F6 Move · Del Delete · F9 Zip · F12 Compare · Ctrl+A Select · Ctrl+O Copy · Ctrl+I Cut · Ctrl+P Paste · Ctrl+T Tree · Ctrl+K Prefix · Ctrl+R Caps · Ctrl+U Swap · Ctrl+B Flat · Alt+F7 Find · Ctrl+F7 Filter · Alt+U Extract · Alt+V Drives · Ctrl+F2 Keys · Alt+O Sort · Alt+D Reverse · Alt+H Hidden · Ctrl+F9 Colours · Alt+I Icons · Ctrl+L Refresh (v1.22) · Shift+X Drive X: · Alt+L Go to`; dalla v1.17 nella barra `Ctrl+` è scritto `C+` con la lettera minuscola.
+- **Voci in ordine di priorità** (`keybarItems`, v1.18): `F4 Edit · F6 Move · Del Delete · F9 Zip · F12 Compare · Ctrl+A Select · Ctrl+C Copy · Ctrl+X Cut · Ctrl+V Paste (v1.29; prima Ctrl+O/I/P) · Ctrl+T Tree · Ctrl+K Prefix · Ctrl+R Caps · Ctrl+U Swap · Ctrl+B Flat · Alt+F7 Find · Ctrl+F7 Filter · Alt+U Extract · Alt+V Drives · Ctrl+F2 Keys · Alt+O Sort · Alt+D Reverse · Alt+H Hidden · Ctrl+F9 Colours · Alt+I Icons · Ctrl+L Refresh (v1.22) · Shift+X Drive X: · Alt+L Go to`; dalla v1.17 nella barra `Ctrl+` è scritto `C+` con la lettera minuscola.
 - **Adattamento alla larghezza** (`keybarLayout`): si aggiungono voci finché entrano; alla prima che non entra ci si ferma (niente voci successive più corte "infilate" dopo, per non cambiare l'ordine). Con le 28 voci della v1.22 (F8 Queue dopo F12 Compare dalla v1.19, Ctrl+L Refresh dopo Alt+I Icons dalla v1.22): a 80 colonne entrano le prime 9 (fino a Ctrl+I Cut), a 120 le prime 14 (fino a Ctrl+U Swap), a 200 le prime 21 (fino ad Alt+O Sort); per tutte servono 277 colonne.
 - **Mai mostrati**: F2, F3, F5, F7 (scelta dell'utente); dalla v1.16 F10 non ha più funzioni (F8 è tornato in uso nella v1.19: riquadro delle operazioni). Restano nel riepilogo Ctrl+F2.
 - **Clic del mouse** (`MouseHandler`): il clic sinistro su una voce costruisce l'evento del tasto (`tcell.NewEventKey`) e lo passa a `FM.keys`, esattamente come una pressione reale; il focus resta sul pannello. Shift+X è solo un'indicazione: il clic non fa nulla. Con una finestra di dialogo aperta il clic arriva alla finestra, non alla barra.
@@ -473,8 +474,8 @@ Agiscono sugli elementi marcati; se non ce ne sono, sull'elemento sotto il curso
 | F9 | Comprimi in ZIP | messaggio sola lettura |
 | Ctrl+W / Alt+Q | Esci (F10 fino alla v1.15); con operazioni in corso o in coda chiede conferma (v1.19) | Esci |
 | F10 | nessuna funzione dalla v1.16 | — |
-| Ctrl+O / Ctrl+I | Copia / taglia i selezionati negli appunti di gofm (§6.37) | messaggio sola lettura |
-| Ctrl+P | Incolla nella cartella del pannello attivo (§6.37) | messaggio sola lettura |
+| Ctrl+C / Ctrl+X | Copia / taglia i selezionati negli appunti di Windows, come Esplora (§6.37, §6.49; v1.29); anche **Ctrl+O / Ctrl+I** | messaggio sola lettura |
+| Ctrl+V | Incolla nella cartella del pannello attivo, anche i file copiati in Esplora (§6.49); anche **Ctrl+P** e l'incolla del terminale | messaggio sola lettura |
 | Shift+Canc | Cancella senza la prima conferma (§6.6) | messaggio sola lettura |
 | F12 | Confronta le due cartelle (§6.20) | Confronta (funziona anche dentro gli archivi) |
 | F1 | nessuna funzione (l'aiuto è stato eliminato in v1.4) | — |
@@ -505,7 +506,8 @@ Messaggio di sola lettura: `Archives are read-only here.\nUse F5 or Alt+U to ext
 - **Tasti funzione con Ctrl o Alt** (v1.12): `KeyF1…KeyF64` con `ModCtrl` e/o `ModAlt`, controllati **prima** dei tasti funzione semplici: Alt+F7 ricerca, Ctrl+F7 filtro, Ctrl+F2 riepilogo, Ctrl+F9 schemi; ogni altra combinazione viene consumata senza effetto, così Ctrl+F7 non apre mai la richiesta di F7.
 - I caratteri AltGr (`@ # [ ]` sulla tastiera italiana) arrivano come rune semplici e finiscono nella ricerca digitando.
 - La cattura dei tasti avviene a livello di applicazione e solo quando la pagina in primo piano è `main`; con una finestra di dialogo aperta i tasti vanno alla finestra.
-- Ctrl+C viene consumato dalla cattura senza effetto e non chiude il programma.
+- Ctrl+C sui pannelli è la copia (v1.29; prima consumato senza effetto) e non chiude il programma. Con una finestra aperta la cattura restituisce una **copia** dell'evento (v1.29): tview chiude il programma con Ctrl+C solo se riceve l'evento originale (nella console classica Ctrl+C arriva come `KeyCtrlC`; in Windows Terminal come `'C'` con `ModCtrl`).
+- L'incolla del terminale (v1.29, `EnablePaste`): tview raccoglie il testo fra inizio e fine e lo passa al `PasteHandler` della radice, `pasteRoot` (le pagine di gofm): sulla pagina `main` diventa Ctrl+V, altrimenti va alla finestra.
 
 ---
 
@@ -908,6 +910,8 @@ Vedi §6.3, punti 5–8. In sintesi: `findConflicts` elenca i file della selezio
 
 ### 6.37 Appunti, uscita, clic destro, ultimo prefisso (v1.16)
 
+> Dalla v1.29 gli appunti sono quelli di Windows e i tasti principali Ctrl+C/X/V (Ctrl+O/I/P restano), con gli avvisi aggiornati: §6.49. Qui la descrizione della v1.16.
+
 - **Appunti** (`clipboard.go`, campo `FM.clip`): Ctrl+O (`clipboardPut(false)`) e Ctrl+I (`clipboardPut(true)`) memorizzano i percorsi completi di `targets()` (fuori da una cartella su disco i messaggi di `readOnlyHere`) e mostrano `<descrizione> copied — Ctrl+P pastes them into the folder of the active panel` oppure `<descrizione> cut — Ctrl+P moves them to the folder of the active panel`. Le marcature restano.
 - **Ctrl+P** (`paste`): appunti vuoti → avviso `Nothing to paste: copy with Ctrl+O or cut with Ctrl+I first`; fuori da una cartella su disco i messaggi di sola lettura; gli elementi che non esistono più vengono tolti (se non resta nulla: `The copied items no longer exist.` e appunti svuotati); poi `FM.transfer(elementi, cartella del pannello attivo, taglio, dopo)`, la stessa funzione di F5/F6 (estratta da `copyOrMove` nella v1.16): nomi doppi, tipo diverso, copia su sé stessi, cartelle omonime, file esistenti, motore di copia. Alla fine, dopo un taglio, appunti svuotati; il pannello attivo viene riletto. Funziona anche nel pannello destro della vista ad albero (la destinazione non è l'altro pannello).
 - **Uscita** (`FM.quit`): Ctrl+W e Alt+Q (anche con il focus sull'albero); F10 non fa più nulla.
@@ -1104,6 +1108,19 @@ Misurato prima di intervenire (Linux, ZIP di 200 000 file vuoti in 200 cartelle 
 - **Uscita** (`quitQueue`): annulla tutte le operazioni partite (in corso e sospese) e aspetta che si fermino, al massimo 5 s in tutto.
 - Pulsanti nell'ordine **Pause, Cancel, Remove, Up, Down, Run now**; riepilogo Ctrl+F2: `F8` e le righe `Shift+↑↓` e `Ctrl+Enter` del riquadro.
 
+### 6.49 Ctrl+C/X/V e appunti di Windows (v1.29)
+
+- **Tasti** (`FM.keys`): Ctrl+C come Ctrl+O (`clipboardPut(false)`), Ctrl+X come Ctrl+I (`clipboardPut(true)`), Ctrl+V come Ctrl+P (`paste`). Nell'albero, come gli altri tasti dei file, l'avviso dell'albero; nel riquadro delle operazioni nulla.
+- **`osClipboard`** (`clipboard.go`): `setFiles(percorsi, taglio)`, `files()` (nessun file: `nil` senza errore; errore = appunti non leggibili), `seq()`, `clear(seq)`. `sysClip` = `newSysClipboard()`: `winClipboard` su Windows (`sys_windows.go`), `nil` altrove (`sys_other.go`); i test mettono `memClipboard`.
+- **Formato**: `encodeDropFiles` scrive DROPFILES (20 byte: `pFiles` = 20, `fWide` = 1) e i percorsi UTF-16 chiusi da zero, più uno zero finale; `decodeDropFiles` legge anche gli elenchi ANSI e scarta i dati non validi. `Preferred DropEffect` (formato registrato): 5 (copia + collegamento, come Esplora) o 2 (spostamento); in lettura è un taglio se c'è lo spostamento e non la copia. Nessun testo.
+- **Win32** (`winClipboard`): `OpenClipboard(NULL)` con 20 tentativi a 10 ms (un altro programma può tenerli aperti); in scrittura `EmptyClipboard` e un blocco `GlobalAlloc(GMEM_MOVEABLE)` per formato, che passa agli appunti (liberato solo se `SetClipboardData` fallisce); in lettura `GetClipboardData`, `GlobalSize` (massimo 64 MB) e copia con `RtlMoveMemory`. `clear(s)` svuota solo se `GetClipboardSequenceNumber` vale ancora `s` (controllato prima e dopo l'apertura).
+- **`clipboardPut`**: copia interna `FM.clip` come prima e `sysClip.setFiles`; se riesce `clip.inSys` e `clip.seq` = numero di sequenza, e l'avviso aggiunge ` (or in Explorer)`: `<descr> copied — Ctrl+V pastes them into the folder of the active panel (or in Explorer)` / `<descr> cut — Ctrl+V moves them to the folder of the active panel (or in Explorer)`.
+- **`clipboardSource`** (cosa incolla Ctrl+V): i file degli appunti di Windows, se ce ne sono; altrimenti la copia interna, tranne quando era negli appunti di Windows e il numero di sequenza è cambiato (dopo è stato copiato altro: copia interna tolta, nulla da incollare, come in Esplora). Appunti non leggibili o scrittura fallita → copia interna.
+- **`paste`**: nulla → `Nothing to paste: copy with Ctrl+C or cut with Ctrl+X first`; elementi spariti tolti; dopo un taglio (o se non resta nulla) copia interna tolta, e se il taglio veniva dagli appunti di Windows `clear` con il numero letto prima (come fa Esplora dopo uno spostamento); poi `transfer` come prima (coda, domande).
+- **Incolla del terminale**: `EnablePaste(true)` e radice `pasteRoot` (incorpora `*tview.Pages`): sulla pagina `main` un incolla chiama `keys` con Ctrl+V (il testo, per esempio il percorso che Windows Terminal ricava dal file negli appunti, viene ignorato); con una finestra aperta passa al `PasteHandler` delle pagine (il campo con il focus inserisce il testo).
+- **Ctrl+C con una finestra aperta**: `keys` restituisce `tcell.NewEventKey` con gli stessi valori, così tview non chiude il programma e la finestra riceve il tasto.
+- Barra dei tasti: `Ctrl+C Copy · Ctrl+X Cut · Ctrl+V Paste` (nella barra `C+c C+x C+v`) al posto di Ctrl+O/I/P; riepilogo Ctrl+F2: `Ctrl+C / Ctrl+O`, `Ctrl+X / Ctrl+I`, `Ctrl+V / Ctrl+P`.
+
 ---
 
 ## 7. Architettura del codice
@@ -1125,7 +1142,7 @@ gofm/
 ├── vtable.go        tabella virtuale dei pannelli: celle costruite solo per le righe disegnate (v1.24)
 ├── history.go       storico delle cartelle per pannello, Alt+←/→, luoghi spariti (v1.23)
 ├── queue.go         coda di copia/spostamento/incolla, riquadro delle operazioni (F8), uscita con conferma (v1.19)
-├── clipboard.go     appunti di gofm (Ctrl+O, Ctrl+I, Ctrl+P) e clic destro (v1.16)
+├── clipboard.go     appunti (Ctrl+C/X/V e Ctrl+O/I/P; v1.16, appunti di Windows dalla v1.29: osClipboard, formato CF_HDROP, pasteRoot) e clic destro (v1.16)
 ├── scrollbar.go     barra di scorrimento (disegno, clic e trascinamento) e selezione con Shift+movimento (v1.15)
 ├── tree.go          vista ad albero (Ctrl+T): nodi, apertura, pannello destro che segue con ritardo, tasti (v1.14)
 ├── prefix.go        prefisso ai nomi (Ctrl+K): anteprima, rinomina, nomi saltati (v1.14); afterRename comune a Ctrl+R
@@ -1156,6 +1173,7 @@ gofm/
 ├── v112_test.go     test: schemi leggibili, unità, ordinamento, tasti nuovi e tolti, barra e clic, editor, conflitti, cancellazione definitiva
 ├── v117_test.go     test: scan (conflitti, dimensioni, albero), copia e spostamento con l'albero, rinomina non letta, stesso ordinamento di prima, cache delle voci, totali, misura delle cartelle limitata, barra abbreviata
 ├── v118_test.go     test: firstRow e cursore (entrata, risalita, cartella vuota, vista piatta, albero), doppio clic, iniziali maiuscole (casi, renameEach con stesso file, finestra), nomi doppi (resolveDuplicates, testo, F5 reale in vista piatta), Ctrl+U, pausa (motore, lettore, testo, pulsante nella finestra reale), tasti nuovi
+├── v129_test.go     test: formato CF_HDROP, Ctrl+C/X/V con appunti finti, file copiati e tagliati in Esplora, riserve, incolla del terminale, Ctrl+C in una finestra, barra, appunti reali (su richiesta)
 ├── v116_test.go     test con l'applicazione in esecuzione su schermo simulato: Ctrl+W/Alt+Q/F10, appunti (copia, taglio, incolla su sé stessi, elementi spariti, vista ad albero), Shift+Canc, ultimo prefisso, clic destro
 ├── v115_test.go     test: cursore della barra, barra su pannello e albero, clic e trascinamento, Shift+movimento, copia su sé stessi
 ├── v114_test.go     test: albero (radice, apertura/chiusura, nascosti, tasti rifiutati, Tab, F5/F6/F12, albero che segue il pannello, uscita, ritardo di 150 ms, rifiuti), prefisso (anteprima, rinomina con nomi saltati e vista piatta, finestra e caratteri non digitabili)
@@ -1228,6 +1246,8 @@ flowchart TB
 | `GetDriveType` | `x/sys/windows` | tipo di unità: rete, rimovibile, CD/DVD, fissa (v1.12) |
 | `CreateFile` (accesso 0) + `DeviceIoControl(IOCTL_STORAGE_QUERY_PROPERTY)` | `x/sys/windows` | tipo di bus dei dischi fissi: USB/1394/SD/MMC = rimovibile (v1.12) |
 | `CreateProcess` con `DETACHED_PROCESS` | `os/exec` + `syscall.SysProcAttr` | editor esterno di F4 (v1.12) |
+| `OpenClipboard`, `EmptyClipboard`, `SetClipboardData`, `GetClipboardData`, `IsClipboardFormatAvailable`, `GetClipboardSequenceNumber`, `RegisterClipboardFormatW("Preferred DropEffect")` | `user32.dll` | appunti di Windows per i file (v1.29, §6.49) |
+| `GlobalAlloc`, `GlobalLock`, `GlobalUnlock`, `GlobalSize`, `GlobalFree`, `RtlMoveMemory` | `kernel32.dll` | blocchi di memoria degli appunti (copiati con `RtlMoveMemory`, senza convertire indirizzi in puntatori Go) |
 
 ### 8.2 Cestino
 
@@ -1378,6 +1398,7 @@ Dalla v1.20 la suite gira anche su **Windows 11** (Go 1.27.3); dalla v1.21 passa
 | Tasti | Ctrl+lettera nelle due codifiche, Ctrl+H/I/M, Backspace/Tab/Invio non scambiati, AltGr escluso, Alt+lettera |
 | Selezione | `treeStats` (file regolari e byte, ricorsivo), `plural` |
 | Confronto | `onlyOnOneSide`: cartelle e `..` ignorate, maiuscole indifferenti e distinte, cartella identica senza differenze |
+| v1.29 | `TestDropFilesFormat` (CF_HDROP: andata e ritorno con spazi, UNC, accenti e `✓`; elenco ANSI; dati non validi → nulla); `TestCtrlCXV` (appunti finti: vuoti → avviso, Ctrl+C mette il file negli appunti con avviso che cita Explorer, Ctrl+V copia, Ctrl+X + Ctrl+V sposta e svuota appunti e copia interna); `TestPasteFromExplorer` (file copiato "in Esplora" incollato con Ctrl+P, cartella tagliata incollata con Ctrl+V: spostata, appunti svuotati); `TestClipboardFallbacks` (altro copiato dopo → niente da incollare; scrittura rifiutata, lettura rifiutata, nessun appunti di sistema → copia interna, senza "Explorer" nell'avviso); `TestTerminalPaste` (incolla sul pannello = Ctrl+V qualunque testo; in Go to il testo va nel campo); `TestCtrlCInDialog` (Ctrl+C nelle due codifiche con una finestra aperta: programma e finestra restano); `TestClipboardKeysShown` (barra con Ctrl+C/X/V e senza Ctrl+O/P; Ctrl+O/I/C/X mettono copia o taglio); `TestWindowsClipboardReal` (solo con `GOFM_TEST_CLIPBOARD=1`: appunti reali, copia e taglio letti uguali, `clear` con un altro numero di sequenza non svuota). `TestMain` mette appunti finti: la suite non tocca mai gli appunti dell'utente. Prova su Windows 11: `TestWindowsClipboardReal` superato; scambio con il formato di .NET (`Clipboard.GetFileDropList` / `SetFileDropList` + `Preferred DropEffect`, lo stesso di Esplora) nei due sensi: gofm → file ed effetto 5 (copia) o 2 (taglio); .NET → gofm legge i file e copia/taglio |
 | v1.28 | `TestRunNowSuspendsAndResumes` (tre copie reali rallentate da 12 file: Run now della terza durante la prima → ordine `three,one,two`, prima sospesa, riga `suspended at`, avviso; nessun file della prima iniziato mentre gira la terza, la prima riprende dopo, la seconda per ultima; tutte complete); `TestQueueMoveUpDown` (quattro operazioni ferme: Shift+↑, Up, Up in cima con avviso, Shift+↓ in fondo con avviso, Down; scelta che segue l'operazione; pulsanti nell'ordine giusto); `TestRunNowWhileAsking` (rifiutato con avviso); `TestSuspendedRemoveAndQuit` (Remove di una sospesa la annulla e la toglie, file non completati; Quit con una sospesa annulla tutto ed esce). Ripetuti 10 volte con il race detector insieme ai test della coda della 1.19. Prova sullo schermo simulato: riquadro con la copia portata in cima, `2. … — suspended at 33%`, `3. … — queued`, i sei pulsanti |
 | v1.27 | `TestDiskParts` (Unix: `/`, `/home`, …, con le rune di ogni parte e il nome per il cursore; Windows: unità, `C:\`, UNC con `\\srv` per l'elenco share); `TestTitleClick` (cartella corrente e parentesi: nulla; clic su una cartella sopra: pannello lì con il cursore sulla cartella successiva; pannello destro non attivo; percorso tagliato: `…` apre Go to con la cartella, le cartelle visibili funzionano); `TestTitleClickArchive` (cartella interna, radice dell'archivio, cartella che lo contiene, con i cursori giusti); `TestSplitDrag` (50/50, trascinamento a 40 colonne, finestra raddoppiata → 80, minimo di 34 colonne a sinistra e a destra, Ctrl+U conserva la larghezza, doppio clic → 60); `TestSplitHandleAndScrollbar` (maniglia sui due bordi senza barra di scorrimento; con la barra solo il bordo del pannello destro). Prova dal vivo in tmux con sequenze del mouse SGR: clic su `alfa` del percorso, clic su `…` (Go to con il percorso), trascinamento del separatore e doppio clic; vista la troncatura delle colonne sotto 34 colonne e corretto il minimo. Race detector superato |
 | v1.26 | `TestArchFolderTotals` (3 000 voci casuali con `\`, `/` iniziale, cartelle esplicite e doppioni: ogni cartella, e una mancante, uguale alla scansione per prefisso); `TestArchFind` (uguale a `findArchEntry`, primo dei doppioni, nomi mancanti e vuoto); `TestSelectionPicker` (uguale al ciclo di prima per tre selezioni, nomi con prefisso comune, annidati, vuoto); `TestArchiveRootsAndExtract` (radice unica e cartelle di primo livello come prima; estrazione di due cartelle e un file marcati: tutti i file scritti, nessuna cartella non marcata). Benchmark nuovi `BenchmarkArchOpen200k`, `BenchmarkArchNavigate200k`, `BenchmarkArchSizeSort200k`, `BenchmarkExtractPick200k`. Prova dal vivo in tmux: ZIP di 60 000 file, → e Alt+O (cartelle per dimensione), F3 su una cartella. Race detector superato |
@@ -1473,7 +1494,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
   - `TestFlatDuplicatesCopy`: tre FM nello stesso test, ognuno con `runUI` fermato solo a fine test; `applyScheme` del giro successivo scriveva i colori mentre l'interfaccia precedente disegnava. Ora un sotto-test per giro.
   - `TestQueuePane` (dopo la v1.21, CI della v1.21 rossa su Linux: `copying while paused: 8 → 8`): con 4 copie in parallelo e il contatore dei file che sale alla partenza di ogni file, se la pausa arrivava dopo i primi 60 ms (runner carico) le 4 copie successive erano già partite e tutti gli 8 file comparivano in `d1`. Ora le copie aspettano un cancello aperto subito dopo la pausa: le prime 4 si fermano dentro la copia, le altre prima di partire. Riprodotto con un ritardo di 300 ms prima della pausa: il test vecchio fallisce con lo stesso messaggio, il nuovo passa.
 - **Albero e percorsi irraggiungibili**: con Ctrl+T da una cartella che non si può leggere lungo il percorso (permessi), l'albero si ferma all'ultimo antenato leggibile. Le cartelle **nascoste** sul percorso e i **nomi corti 8.3** (`C:\PROGRA~1`) sono invece gestiti dalla v1.21 (§6.34).
-- Appunti interni a gofm (non quelli di Windows), persi all'uscita; Ctrl+C/X/V non usabili (Ctrl+V è dei terminali). Nella console classica Ctrl+Tab arriva come Ctrl+I (riempie solo gli appunti).
+- Appunti: dalla v1.29 quelli di Windows (fino alla 1.28 interni a gofm, persi all'uscita). Ctrl+V arriva come incolla del terminale: un terminale senza *bracketed paste* scriverebbe il percorso incollato come tasti (ricerca digitando e Shift+lettera = unità); lì serve Ctrl+P. Con appunti senza file né testo il terminale non manda nulla. Solo file e cartelle su disco (non contenuti virtuali di Esplora, come elementi di telefoni o archivi aperti in Esplora, che non danno `CF_HDROP`). Nella console classica Ctrl+Tab arriva come Ctrl+I (riempie solo gli appunti).
 - Albero: i rami si leggono quando si aprono e non si aggiornano da soli (solo con Alt+R o quando il pannello destro rilegge quella cartella); copia e spostamento richiedono di uscire dall'albero.
 - Cartella del programma non scrivibile: nulla viene salvato (scelta dell'utente), quindi ogni avvio riparte dai valori predefiniti.
 - `gofm.ini`: con Alt+R, commentare un valore non ripristina il predefinito nella sessione corrente (vale dal riavvio).
@@ -1481,6 +1502,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 - `go.sum` costruito con un metodo verificato ma senza accesso a `sum.golang.org` (§9.2): la prima compilazione su una macchina normale, o la CI, lo confermano.
 
 **Da verificare su Windows reale**:
+- v1.29: **Ctrl+C/X/V** in Windows Terminal e nella console classica: Ctrl+C e Ctrl+X arrivano a gofm (Windows Terminal tiene Ctrl+C solo con una selezione di testo), Ctrl+V arriva come incolla (bracketed paste) sia dopo una copia in gofm sia dopo una copia in Esplora (anche di più file); incolla in Esplora e sul desktop di ciò che si copia o taglia in gofm (il taglio deve spostare); console classica senza bracketed paste;
 - v1.28: **Ctrl+Enter** e Shift+↑/↓ nella lista del riquadro in Windows Terminal e nella console classica (Ctrl+Enter si distingue da Invio solo se il terminale passa i modificatori: su Windows sì, con la modalità di input Win32; in caso contrario resta il pulsante Run now); Run now durante una copia grande verso una share (sospensione a metà file con `CopyFileExW`, ripresa) e con la copia lato server di SMB (lì la sospensione, come la pausa, può scattare solo a fine file);
 - v1.27: clic sul percorso e trascinamento del separatore in Windows Terminal e nella console classica (eventi del mouse con il tasto premuto, come per la barra di scorrimento della v1.15), con percorsi lunghi tagliati e dentro gli archivi;
 - v1.26: archivi grandi (ordinamento per dimensione dentro uno ZIP o 7z con molte cartelle, F5 di molte cartelle marcate dentro un archivio, Alt+U), anche su una share;
@@ -1508,6 +1530,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 |---|---|
 | 1.0 | Doppio pannello, operazioni di base, Cestino, ZIP, ricerca, filtro, anteprima; interfaccia in italiano |
 | 1.1 | Frecce ←/→, interfaccia in inglese, anteprima ed estrazione 7z |
+| 1.29 | **Ctrl+C / Ctrl+X / Ctrl+V** con gli **appunti di Windows**, condivisi con Esplora risorse (nei due sensi; Ctrl+O/I/P restano); incolla del terminale = Ctrl+V; Ctrl+C in una finestra non chiude più il programma |
 | 1.28 | **Ordine della coda**: Up/Down (Shift+↑/↓), Run now (Ctrl+Enter) che sospende subito l'operazione in corso e la riprende al suo turno; più sospese insieme |
 | 1.27 | **Clic sul percorso** nel bordo superiore per andare a una cartella (anche negli archivi; `…` = Go to); **separatore mobile** fra i pannelli con il mouse (doppio clic = metà e metà, minimo 34 colonne, solo per la sessione) |
 | 1.26 | **Archivi grandi**: totali delle cartelle una volta per archivio (ordinamento per dimensione della radice di uno ZIP da 200 000 file ~1,2 s → ~20 ms), filtro della selezione con un insieme (~290 → ~21 ms), cartelle create una volta in estrazione, Alt+U con una lettura |
@@ -1540,7 +1563,7 @@ Prove precedenti: navigazione con le frecce, ricerca digitando, larghezza delle 
 
 ## 13. Prompt per rigenerare il programma
 
-Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.28. Le stringhe dell'interfaccia sono indicate testualmente.
+Il prompt seguente è autosufficiente: incollato a un assistente di programmazione con accesso a Go, dovrebbe produrre un programma equivalente alla versione 1.29. Le stringhe dell'interfaccia sono indicate testualmente.
 
 ````text
 Crea "gofm", un file manager a doppio pannello per il terminale di Windows, in Go (go.mod:
@@ -1551,10 +1574,10 @@ golang.org/x/text (charmap CP437/850/852/858/866 e Windows1252, unicode UTF-16),
 github.com/rivo/uniseg e github.com/bodgit/sevenzip v1.6 (7z in sola lettura).
 Interfaccia interamente in INGLESE. Deve compilare e girare anche su Linux per i test
 (file sys_windows.go e sys_other.go con build tag). Scrivi test unitari per tutta la
-logica portabile. Versione "1.28".
+logica portabile. Versione "1.29".
 
 AVVIO: gofm [left_folder] [right_folder]; -h/--help//? stampa
-"gofm 1.28 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
+"gofm 1.29 — usage: gofm [left_folder] [right_folder]". Argomento non valido -> cartella corrente.
 Un argomento \\server apre l'elenco share.
 MEMORIA (state.go): stato JSON {version:1, left, right, active "left"|"right", driveDirs
 {lettera: cartella}, basicIcons bool omitempty, colorScheme "dark"|"light" omitempty} in state.json NELLA CARTELLA DELL'ESEGUIBILE
@@ -1670,7 +1693,7 @@ successivo. Il totale della selezione NON sta qui (sta sul bordo del pannello).
 BARRA TASTI (keybar.go): primitiva keyBar (Box) che disegna, con 1 cella di margine e uno
 spazio dopo ogni voce, tasto (keyFg su keyBg) + etichetta (text su barBg) per le voci in
 ordine di priorità finché entrano (alla prima che non entra si ferma): F4 Edit, F6 Move,
-Del Delete, F9 Zip, F12 Compare, F8 Queue, Ctrl+A Select, Ctrl+O Copy, Ctrl+I Cut, Ctrl+P Paste, Ctrl+T Tree, Ctrl+K Prefix, Ctrl+R Caps, Ctrl+U Swap, Ctrl+B Flat, Alt+F7 Find, Ctrl+F7 Filter,
+Del Delete, F9 Zip, F12 Compare, F8 Queue, Ctrl+A Select, Ctrl+C Copy, Ctrl+X Cut, Ctrl+V Paste, Ctrl+T Tree, Ctrl+K Prefix, Ctrl+R Caps, Ctrl+U Swap, Ctrl+B Flat, Alt+F7 Find, Ctrl+F7 Filter,
 Alt+U Extract, Alt+V Drives, Ctrl+F2 Keys, Alt+O Sort, Alt+D Reverse, Alt+H Hidden, Ctrl+F9
 Colours, Alt+I Icons, Ctrl+L Refresh, Shift+X Drive X:, Alt+L Go to. MAI F2, F3, F5, F7 (F10 non fa nulla). Ogni voce ha
 una funzione che costruisce l'evento del tasto (tcell.NewEventKey); MouseHandler: clic
@@ -1703,7 +1726,7 @@ TASTI (cattura a livello di Application, solo quando la pagina in primo piano è
   vanno alla ricerca digitando.
 - Ctrl+lettera: CTRL+B = vista piatta; CTRL+A = se nulla è marcato marca tutti gli elementi
   elencati (file e cartelle, mai "..", unità, share) e avvia la misura delle cartelle,
-  altrimenti inverte la marcatura; CTRL+T = vista ad albero; CTRL+K = prefisso; CTRL+R = iniziali maiuscole; CTRL+U = scambio dei pannelli; CTRL+L (anche dall'albero e dal riquadro; con una finestra aperta solo Application.Sync) = aggiornamento completo: reloadSettings, albero rifatto, resetSizes e diskAt azzerato nei due pannelli, rilettura, recolor, avviso "Refreshed: folders, settings and screen" (se non c'è già un errore di gofm.ini), Application.Sync; CTRL+O copia e CTRL+I taglia negli appunti di gofm, CTRL+P incolla; CTRL+W esce; le altre non fanno nulla (Ctrl+C non deve chiudere l'app). Riconosci DUE codifiche di tcell: KeyCtrlA..Z con ModCtrl, e
+  altrimenti inverte la marcatura; CTRL+T = vista ad albero; CTRL+K = prefisso; CTRL+R = iniziali maiuscole; CTRL+U = scambio dei pannelli; CTRL+L (anche dall'albero e dal riquadro; con una finestra aperta solo Application.Sync) = aggiornamento completo: reloadSettings, albero rifatto, resetSizes e diskAt azzerato nei due pannelli, rilettura, recolor, avviso "Refreshed: folders, settings and screen" (se non c'è già un errore di gofm.ini), Application.Sync; CTRL+C e CTRL+O copiano, CTRL+X e CTRL+I tagliano negli appunti, CTRL+V e CTRL+P incollano; CTRL+W esce; le altre non fanno nulla (Ctrl+C non deve chiudere l'app: con una finestra aperta restituisci una copia dell'evento, perché tview si ferma con Ctrl+C solo sull'evento originale). Riconosci DUE codifiche di tcell: KeyCtrlA..Z con ModCtrl, e
   Key('A'..'Z') con ModCtrl (win32-input-mode di Windows Terminal). Escludi Ctrl+Alt (AltGr).
 - Tasti funzione con Ctrl/Alt (KeyF1..KeyF64 con ModCtrl e/o ModAlt), controllati PRIMA dei
   tasti funzione semplici: ALT+F7 ricerca, CTRL+F7 filtro, CTRL+F2 riepilogo dei tasti,
@@ -1852,7 +1875,20 @@ sempre. Il risultato fa ridisegnare la riga e il totale sul bordo.
   i messaggi di sola lettura; elementi spariti tolti (nessuno -> "The copied items no longer
   exist." e appunti vuoti); poi transfer(elementi, cartella del pannello attivo, taglio): la
   stessa funzione di F5/F6 con tutte le domande; dopo un taglio appunti vuoti. Funziona anche
-  nel pannello destro dell'albero. CTRL+U (swapPanels): con l'albero aperto "This needs the two
+  nel pannello destro dell'albero. v1.29: Ctrl+C/X/V = Ctrl+O/I/P (barra: Ctrl+C Copy, Ctrl+X
+  Cut, Ctrl+V Paste); avvisi con "Ctrl+V" al posto di "Ctrl+P" e "Nothing to paste: copy with
+  Ctrl+C or cut with Ctrl+X first". Interfaccia osClipboard {setFiles, files, seq, clear};
+  su Windows (user32/kernel32) appunti di Windows come Esplora: CF_HDROP (DROPFILES di 20
+  byte, fWide=1, percorsi UTF-16 con zero, zero finale) + "Preferred DropEffect" (5 copia,
+  2 taglio), nessun testo; OpenClipboard con 20 tentativi da 10 ms; blocchi GlobalAlloc
+  copiati con RtlMoveMemory. Se setFiles riesce l'avviso aggiunge " (or in Explorer)". Ctrl+V
+  incolla i file degli appunti di Windows (anche copiati/tagliati in Esplora); se non ce ne
+  sono la copia interna, salvo che fosse negli appunti e GetClipboardSequenceNumber sia
+  cambiato (allora nulla). Dopo un taglio dagli appunti: clear se la sequenza non è cambiata.
+  App.EnablePaste(true); radice = struct che incorpora *tview.Pages e ridefinisce
+  PasteHandler: sulla pagina main -> keys(Ctrl+V), altrimenti il PasteHandler delle pagine.
+  Ctrl+C con una finestra aperta: restituisci tcell.NewEventKey(stessi valori). Nei test
+  appunti finti impostati in TestMain (mai quelli reali). CTRL+U (swapPanels): con l'albero aperto "This needs the two
   panels:\nleave the tree view with Ctrl+T first."; altrimenti scambia i puntatori fm.left e
   fm.right (non il loro contenuto), ricostruisce il Flex dei pannelli, attiva il pannello che ora
   sta sul lato che era attivo, salva lo stato, avviso "Panels swapped — Ctrl+U to swap them

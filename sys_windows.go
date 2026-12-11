@@ -415,3 +415,174 @@ func longName(p string) string {
 		buf = make([]uint16, n)
 	}
 }
+
+// ---------- clipboard (v1.29) ----------
+
+var (
+	user32                         = windows.NewLazySystemDLL("user32.dll")
+	procOpenClipboard              = user32.NewProc("OpenClipboard")
+	procCloseClipboard             = user32.NewProc("CloseClipboard")
+	procEmptyClipboard             = user32.NewProc("EmptyClipboard")
+	procSetClipboardData           = user32.NewProc("SetClipboardData")
+	procGetClipboardData           = user32.NewProc("GetClipboardData")
+	procIsClipboardFormatAvailable = user32.NewProc("IsClipboardFormatAvailable")
+	procGetClipboardSequenceNumber = user32.NewProc("GetClipboardSequenceNumber")
+	procRegisterClipboardFormatW   = user32.NewProc("RegisterClipboardFormatW")
+	procGlobalAlloc                = kernel32.NewProc("GlobalAlloc")
+	procGlobalFree                 = kernel32.NewProc("GlobalFree")
+	procGlobalLock                 = kernel32.NewProc("GlobalLock")
+	procGlobalUnlock               = kernel32.NewProc("GlobalUnlock")
+	procGlobalSize                 = kernel32.NewProc("GlobalSize")
+	procRtlMoveMemory              = kernel32.NewProc("RtlMoveMemory")
+)
+
+const (
+	cfHDrop        = 15
+	gmemMoveable   = 0x0002
+	dropEffectCopy = 1
+	dropEffectMove = 2
+	dropEffectLink = 4
+	maxClipBytes   = 64 << 20 // a file list larger than this is not read
+)
+
+// winClipboard is Windows' clipboard, used as Explorer does for files.
+type winClipboard struct {
+	dropEffect uintptr // the registered "Preferred DropEffect" format
+}
+
+func newSysClipboard() osClipboard {
+	if procOpenClipboard.Find() != nil {
+		return nil
+	}
+	name, _ := windows.UTF16PtrFromString("Preferred DropEffect")
+	f, _, _ := procRegisterClipboardFormatW.Call(uintptr(unsafe.Pointer(name)))
+	return &winClipboard{dropEffect: f}
+}
+
+// open opens the clipboard, retrying for a while: another program may hold it.
+func (c *winClipboard) open() error {
+	var err error
+	for i := 0; i < 20; i++ {
+		var r uintptr
+		r, _, err = procOpenClipboard.Call(0)
+		if r != 0 {
+			return nil
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return fmt.Errorf("clipboard busy: %w", err)
+}
+
+func closeClipboard() { procCloseClipboard.Call() }
+
+// globalFrom copies data into a new movable global block (handed to the clipboard).
+func globalFrom(data []byte) (uintptr, error) {
+	h, _, err := procGlobalAlloc.Call(gmemMoveable, uintptr(len(data)))
+	if h == 0 {
+		return 0, err
+	}
+	p, _, err := procGlobalLock.Call(h)
+	if p == 0 {
+		procGlobalFree.Call(h)
+		return 0, err
+	}
+	procRtlMoveMemory.Call(p, uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)))
+	procGlobalUnlock.Call(h)
+	return h, nil
+}
+
+// setData puts one format on the open clipboard; on success the clipboard owns the block.
+func setData(format uintptr, data []byte) error {
+	h, err := globalFrom(data)
+	if err != nil {
+		return err
+	}
+	if r, _, err := procSetClipboardData.Call(format, h); r == 0 {
+		procGlobalFree.Call(h)
+		return err
+	}
+	return nil
+}
+
+// readData copies the data of one format from the open clipboard.
+func readData(format uintptr) ([]byte, bool) {
+	h, _, _ := procGetClipboardData.Call(format)
+	if h == 0 {
+		return nil, false
+	}
+	n, _, _ := procGlobalSize.Call(h)
+	if n == 0 || n > maxClipBytes {
+		return nil, false
+	}
+	p, _, _ := procGlobalLock.Call(h)
+	if p == 0 {
+		return nil, false
+	}
+	b := make([]byte, n)
+	procRtlMoveMemory.Call(uintptr(unsafe.Pointer(&b[0])), p, n)
+	procGlobalUnlock.Call(h)
+	return b, true
+}
+
+func (c *winClipboard) setFiles(paths []string, cut bool) error {
+	if err := c.open(); err != nil {
+		return err
+	}
+	defer closeClipboard()
+	if r, _, err := procEmptyClipboard.Call(); r == 0 {
+		return err
+	}
+	if err := setData(cfHDrop, encodeDropFiles(paths)); err != nil {
+		return err
+	}
+	if c.dropEffect != 0 {
+		effect := uint32(dropEffectCopy | dropEffectLink) // what Explorer writes for a copy
+		if cut {
+			effect = dropEffectMove
+		}
+		b := make([]byte, 4)
+		b[0], b[1], b[2], b[3] = byte(effect), byte(effect>>8), byte(effect>>16), byte(effect>>24)
+		_ = setData(c.dropEffect, b)
+	}
+	// no text, as Explorer: Windows Terminal and the console paste the path of a file
+	// copied as CF_HDROP, so Ctrl+V reaches gofm anyway
+	return nil
+}
+
+func (c *winClipboard) files() ([]string, bool, error) {
+	if r, _, _ := procIsClipboardFormatAvailable.Call(cfHDrop); r == 0 {
+		return nil, false, nil
+	}
+	if err := c.open(); err != nil {
+		return nil, false, err
+	}
+	defer closeClipboard()
+	b, ok := readData(cfHDrop)
+	if !ok {
+		return nil, false, nil
+	}
+	paths := decodeDropFiles(b)
+	cut := false
+	if c.dropEffect != 0 {
+		if e, ok := readData(c.dropEffect); ok && len(e) >= 4 {
+			v := uint32(e[0]) | uint32(e[1])<<8 | uint32(e[2])<<16 | uint32(e[3])<<24
+			cut = v&dropEffectMove != 0 && v&dropEffectCopy == 0
+		}
+	}
+	return paths, cut, nil
+}
+
+func (c *winClipboard) seq() uint32 {
+	r, _, _ := procGetClipboardSequenceNumber.Call()
+	return uint32(r)
+}
+
+func (c *winClipboard) clear(s uint32) {
+	if c.seq() != s || c.open() != nil {
+		return
+	}
+	defer closeClipboard()
+	if c.seq() == s {
+		procEmptyClipboard.Call()
+	}
+}

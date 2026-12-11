@@ -2,6 +2,13 @@
 
 All notable changes to gofm. Versions follow the order in which features were added.
 
+## 1.29 — 2026-12-11
+
+- **Ctrl+C, Ctrl+X, Ctrl+V**: copy, cut and paste files and folders with the usual Windows keys. Ctrl+O, Ctrl+I and Ctrl+P keep working and do the same; the key bar and the key summary (Ctrl+F2) show the new keys.
+- **Windows' clipboard, shared with Explorer**: items copied or cut in gofm can be pasted in Explorer or on the desktop, and files copied or cut in Explorer are pasted by gofm (a cut is a move, and the clipboard is emptied after it, as in Explorer). Copying something else afterwards replaces them. When Windows' clipboard is busy, gofm keeps its own copy.
+- Windows Terminal and the console keep Ctrl+V for pasting: gofm now receives their paste and takes it as Ctrl+V on the panels (the files come from the clipboard, not from the pasted text). In a dialog a paste inserts the text into the field.
+- Ctrl+C in a dialog no longer closes gofm (it could in the classic console).
+
 ## 1.28 — 2026-12-10
 
 - **Order of the operations queue**: in the operations pane (F8) the waiting copies, moves and pastes can be reordered. **Up** / **Down** (or **Shift+↑/↓** in the list) move the chosen operation; **Run now** (or **Ctrl+Enter**) moves it to the front and starts it at once: the operation that was running is **suspended** immediately — also in the middle of a file — and put right after it, and it goes on from where it stopped when its turn comes back. Several operations can be suspended at the same time; the list shows them as *suspended at N%*. A suspended operation asks its questions (files that already exist) only when it runs again.

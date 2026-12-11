@@ -22,6 +22,9 @@ func TestMain(m *testing.M) {
 	// running; the tests that drive the tree directly expect the old synchronous read
 	// (TestTreeBackgroundRead turns it on).
 	treeReadAsync = false
+	// v1.29: never Windows' real clipboard in the tests (it is the user's); a fake one
+	// so that the logic is the same on every system (v129_test.go)
+	sysClip = &memClipboard{}
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

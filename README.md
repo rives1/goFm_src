@@ -101,8 +101,8 @@ uses a function key, **Alt+letter**, **Ctrl+letter**, or **Shift+letter** (drive
 | Ctrl+K | **add a prefix** to the names of the marked files and folders, or of the item under the cursor (see *Adding a prefix*) |
 | Ctrl+R | **capitalize** each word of the names (see *Capitalizing names*) |
 | Ctrl+U | **swap** the two panels (the highlight stays on the same side) |
-| Ctrl+O / Ctrl+I | **copy** / **cut** the marked items (or the one under the cursor) to gofm's clipboard |
-| Ctrl+P | **paste** them into the folder of the active panel (see *Copy, cut and paste*) |
+| Ctrl+C / Ctrl+X | **copy** / **cut** the marked items (or the one under the cursor) to the clipboard — Windows' one, shared with Explorer (Ctrl+O / Ctrl+I work too) |
+| Ctrl+V | **paste** them, or files copied in Explorer, into the folder of the active panel (Ctrl+P works too; see *Copy, cut and paste*) |
 | Del | delete: to the **Recycle Bin** on local drives, **permanently** on network drives (see *Deleting*) |
 | Shift+Del | delete **without confirmation** (still a warning for folders with subfolders) |
 | F9 | compress to ZIP |
@@ -183,11 +183,13 @@ Ctrl+T replaces the left panel with the **folder tree** of the current drive, op
 - The tree always reaches the current folder (since 1.21): **hidden folders on the way** (e.g. `AppData`) are listed, dimmed, even when hidden files are not shown (the other hidden folders follow Alt+H), and a path written with **8.3 short names** (`C:\PROGRA~1`) is opened under the long names.
 - Ctrl+T is not available from the drive list, a share list, an archive or the flat view. The tree view is not remembered at exit (the left panel reopens on the folder of the tree).
 
-## Copy, cut and paste (Ctrl+O, Ctrl+I, Ctrl+P)
+## Copy, cut and paste (Ctrl+C, Ctrl+X, Ctrl+V)
 
-Besides F5/F6 (always towards the other panel), files and folders can go through **gofm's own clipboard**: **Ctrl+O** copies and **Ctrl+I** cuts the marked items (or the one under the cursor); the status bar confirms it. Open the destination folder in either panel and press **Ctrl+P**: the items are copied (or moved) there, with the same questions as F5/F6 — items onto themselves, folders with the same name, existing files. Copied items can be pasted again elsewhere; cut items are pasted once. Items deleted in the meantime are left out. Ctrl+P also works in the right panel of the tree view.
+Besides F5/F6 (always towards the other panel), files and folders can go through the **clipboard**: **Ctrl+C** copies and **Ctrl+X** cuts the marked items (or the one under the cursor); the status bar confirms it. Open the destination folder in either panel and press **Ctrl+V**: the items are copied (or moved) there, with the same questions as F5/F6 — items onto themselves, folders with the same name, existing files. Copied items can be pasted again elsewhere; cut items are pasted once. Items deleted in the meantime are left out. Ctrl+V also works in the right panel of the tree view. **Ctrl+O**, **Ctrl+I** and **Ctrl+P**, the keys of earlier versions, do the same.
 
-The clipboard is gofm's own, not Windows' one, and is lost when gofm is closed. Ctrl+C, Ctrl+X and Ctrl+V are not used because Windows Terminal and the classic console keep Ctrl+V for pasting text: it would never reach gofm.
+Since 1.29 this is **Windows' clipboard**, the one Explorer uses: files copied or cut in gofm can be pasted in Explorer (or on the desktop), and files copied or cut in Explorer are pasted by gofm with Ctrl+V. Copying something else afterwards (in any program) replaces them, as in Explorer. If Windows' clipboard cannot be used for a moment (another program holding it), gofm keeps its own copy and Ctrl+V still pastes it.
+
+Windows Terminal and the classic console keep Ctrl+V for themselves: with files on the clipboard they paste a path into the program. gofm takes any paste on the panels as Ctrl+V and reads the files from the clipboard, not the pasted text; in a dialog (Go to, Rename, …) a paste still inserts the text. If Ctrl+V does nothing in your terminal, **Ctrl+P** always works. Ctrl+C no longer closes gofm from a dialog.
 
 ## Adding a prefix (Ctrl+K)
 
@@ -276,7 +278,7 @@ Marked folders are measured at most three at a time, so marking hundreds of fold
 
 ## Progress
 
-**Copies, moves and pastes** (F5, F6, Ctrl+P) run in the **operations pane** at the bottom of the window: the two panels get shorter and stay usable, so you can keep browsing and start other operations. Each new copy, move or paste is **queued** and starts when the previous one has ended — one at a time, in the order you started them. Its questions (files that already exist, folders to merge, items copied onto themselves) are asked when its turn comes, so they see what the previous operations wrote. The pane shows the running operation and up to three waiting ones (the title says how many more); it closes by itself when the queue is empty, and the result is shown in the status bar (`Done: …`, `Cancelled: …`, or the list of errors).
+**Copies, moves and pastes** (F5, F6, Ctrl+V) run in the **operations pane** at the bottom of the window: the two panels get shorter and stay usable, so you can keep browsing and start other operations. Each new copy, move or paste is **queued** and starts when the previous one has ended — one at a time, in the order you started them. Its questions (files that already exist, folders to merge, items copied onto themselves) are asked when its turn comes, so they see what the previous operations wrote. The pane shows the running operation and up to three waiting ones (the title says how many more); it closes by itself when the queue is empty, and the result is shown in the status bar (`Done: …`, `Cancelled: …`, or the list of errors).
 
 **F8** moves the focus to the pane, and F8 or Esc goes back to the panels. ↑↓ choose a waiting operation, Tab moves to the buttons: **Pause** (it becomes *Resume*), **Cancel** (the running operation), **Remove** (the selected waiting one), **Up** and **Down** (move the selected one in the queue; also **Shift+↑/↓** in the list) and **Run now** (also **Ctrl+Enter** in the list); the buttons also work with the mouse.
 
@@ -334,6 +336,7 @@ Both panels refresh by themselves when files are added, removed or changed, usin
 ## Known limits
 
 - Ctrl+K, Ctrl+O, Ctrl+P: Windows Terminal and the classic console send them as keys of their own; a few other terminals may use them themselves.
+- Ctrl+V reaches gofm as the terminal's paste. A terminal without *bracketed paste* (some versions of the classic console) types the pasted path as keys instead, which would run quick search and Shift+letter drive keys: use Ctrl+P there. The terminal pastes nothing when the clipboard holds neither files nor text.
 - Ctrl+I: on Windows gofm tells it apart from Tab, but in the classic console **Ctrl+Tab** arrives as Ctrl+I (it only fills the clipboard, nothing is moved). Outside Windows Ctrl+I is Tab.
 - Password-protected ZIP/7z archives are not supported (a clear error is shown).
 - No creation of 7z archives; no RAR or other formats.

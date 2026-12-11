@@ -37,9 +37,9 @@ var keybarItems = []keyItem{
 	{"F12", "Compare", fkey(tcell.KeyF12, 0)},
 	{"F8", "Queue", fkey(tcell.KeyF8, 0)},
 	{"Ctrl+A", "Select", fkey(tcell.KeyCtrlA, tcell.ModCtrl)},
-	{"Ctrl+O", "Copy", fkey(tcell.KeyCtrlO, tcell.ModCtrl)},
-	{"Ctrl+I", "Cut", fkey(tcell.KeyCtrlI, tcell.ModCtrl)},
-	{"Ctrl+P", "Paste", fkey(tcell.KeyCtrlP, tcell.ModCtrl)},
+	{"Ctrl+C", "Copy", fkey(tcell.KeyCtrlC, tcell.ModCtrl)}, // v1.29 (Ctrl+O/I/P still work)
+	{"Ctrl+X", "Cut", fkey(tcell.KeyCtrlX, tcell.ModCtrl)},
+	{"Ctrl+V", "Paste", fkey(tcell.KeyCtrlV, tcell.ModCtrl)},
 	{"Ctrl+T", "Tree", fkey(tcell.KeyCtrlT, tcell.ModCtrl)},
 	{"Ctrl+K", "Prefix", fkey(tcell.KeyCtrlK, tcell.ModCtrl)},
 	{"Ctrl+R", "Caps", fkey(tcell.KeyCtrlR, tcell.ModCtrl)},
